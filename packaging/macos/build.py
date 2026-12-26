@@ -145,7 +145,7 @@ def build(destination):
         "CFBundleExecutable": "LocalPrivacy",
         "CFBundlePackageType": "APPL",
         "CFBundleShortVersionString": __version__,
-        "CFBundleVersion": "13",
+        "CFBundleVersion": "14",
         "LSMinimumSystemVersion": "14.0",
         "NSHighResolutionCapable": True,
         "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},

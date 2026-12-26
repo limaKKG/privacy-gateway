@@ -358,8 +358,10 @@ def create_app(
     async def model_action(model_id: str, action: str, request: Request):
         admin(request)
         value = await body(request)
-        shape(value, {"confirm"} if action == "activate" else set())
-        return await app.state.models.perform(model_id, action, value.get("confirm"))
+        shape(value, {"activate": {"confirm"}, "install": {"source"}}.get(action, set()))
+        if "source" in value:
+            require(value["source"] in ("local", "remote"), "unsupported_model_source")
+        return await app.state.models.perform(model_id, action, **value)
 
     @app.get("/api/integrations")
     async def integrations_inventory(request: Request):

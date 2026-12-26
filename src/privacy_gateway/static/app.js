@@ -29,6 +29,11 @@ const errors = {
   model_integrity_failed: "Проверка файлов не прошла. Заново получите полный комплект модели и повторите установку.",
   model_import_required: "В папке импорта нет полного комплекта файлов. Добавьте модель и обновите список.",
   model_download_failed: "Не удалось скачать модель. Проверьте подключение к интернету и попробуйте ещё раз.",
+  model_login_required: "Для входа в Hugging Face выполните «hf auth login» в Терминале на этом Mac. Затем повторите загрузку.",
+  model_access_denied: "У аккаунта Hugging Face нет доступа к модели. Запросите доступ у владельца.",
+  model_source_invalid: "Проверьте настройки загрузки с Hugging Face. Можно установить модель из папки импорта.",
+  model_release_unavailable: "Эта версия модели недоступна на Hugging Face. Проверьте доступ к ней или установите модель из папки импорта.",
+  unsupported_model_source: "Обновите список моделей и выберите источник заново.",
   model_disk_full: "Для установки недостаточно места. Освободите место на диске и повторите попытку.",
   model_install_cancelled: "Установка отменена.",
   model_install_failed: "Установка не удалась. Проверьте свободное место и доступ к файлам.",
@@ -349,9 +354,9 @@ function modelAction(model, action, label, glyph, style = "button") {
       modal("Включить модель «" + model.name + "»?",
         el("p", {}, "Новые запросы будет проверять экспериментальная модель."),
         el("p", {class: "inline-note caution"}, model.warning || "Она может пропускать чувствительные данные и скрывать лишний текст."),
-        el("div", {class: "modal-footer"}, button("Отмена", closeModal), button("Включить модель", () => changeModel(model, action, true), "button primary")));
+        el("div", {class: "modal-footer"}, button("Отмена", closeModal), button("Включить модель", () => changeModel(model, action, {confirm: true}), "button primary")));
     } else {
-      return changeModel(model, action);
+      return changeModel(model, action, action === "install" ? {source: model.source} : {});
     }
   }, style);
   control.dataset.modelAction = action;
@@ -377,7 +382,13 @@ function modelControls(model, job) {
     model.id === "gliner" ? null : modelAction(model, "remove", "", "trash", "icon-button remove-model"),
   ];
   if (!model.available || !model.source) return button(["Недоступна", icon("info")], () => modelInfo(model), "unavailable");
-  return modelAction(model, "install", retry ? "Повторить" : local ? "Установить" : "Скачать", retry ? "refresh" : local ? "folder" : "download");
+  if (retry && (!job.source || job.source === model.source)) return modelAction(model, "install", "Повторить", "refresh");
+  return modelAction(model, "install", local ? "Установить" : "Скачать", local ? "folder" : "download");
+}
+
+function canChooseDownload(model) {
+  return catalog.active_id !== "rules" && model?.available && !model.active && !model.installed &&
+    !model.incomplete && model.local_available && model.remote_available;
 }
 
 function modelInfo(model) {
@@ -386,12 +397,24 @@ function modelInfo(model) {
   else if (model.active && snapshot?.model_state === "unavailable") info.push("Проверка сейчас недоступна. Попробуйте загрузить модель заново.");
   else if (model.active) info.push("Сейчас проверяет ваши запросы.");
   else if (model.installed) info.push("Модель установлена. Выберите «Включить», чтобы использовать её.");
+  else if (model.incomplete) info.push("Удалите неполный пакет и повторите установку.");
   else if (!model.available || !model.source) info.push("Скачать модель пока нельзя. Если файлы уже у вас, поместите их в папку импорта и обновите список.");
-  else if (model.source === "local") info.push("Файлы на этом Mac будут проверены при импорте.");
-  else info.push("Приложение скачает файлы и проверит их. После установки включите модель отдельно.");
+  else {
+    info.push(model.source === "local" ? "Файлы уже на этом Mac. Модель можно установить без интернета." :
+      "Приложение скачает файлы с Hugging Face и проверит их. После установки включите модель отдельно.");
+    if (model.remote_available && model.private) info.push("Для скачивания нужен аккаунт Hugging Face с доступом к модели.");
+  }
+  const footer = el("div", {class: "modal-footer"}, button("Закрыть", closeModal));
+  if (canChooseDownload(model)) {
+    const download = button([icon("download"), "Скачать с Hugging Face"],
+      () => changeModel(model, "install", {source: "remote"}), "button accent");
+    download.id = "hub-download";
+    download.dataset.model = model.id;
+    download.disabled = !!pendingModel || modelBusy(catalog.job);
+    footer.append(download);
+  }
   modal(model.name, ...info.filter(Boolean).map(text => el("p", {}, text)),
-    model.warning ? el("p", {class: "inline-note caution"}, model.warning) : "",
-    el("div", {class: "modal-footer"}, button("Закрыть", closeModal)));
+    model.warning ? el("p", {class: "inline-note caution"}, model.warning) : "", footer);
 }
 
 const metricColumns = [
@@ -445,7 +468,7 @@ function modelJobRow(job, model, columns) {
     cell.append(el("span", {role: "status"}, "Модель готова. Нажмите «Включить»."));
   } else {
     const title = job.state === "cancelling" ? "Отмена установки" : job.state === "activating" ? "Подготовка модели" :
-      model.source === "local" ? "Импорт файлов" : "Загрузка модели";
+      (job.source ?? model.source) === "local" ? "Импорт файлов" : "Загрузка модели";
     cell.append(el("div", {class: "progress-label"}, el("span", {role: "status"}, title), el("span", {id: "job-progress-value"})),
       el("progress", {id: "job-progress", "aria-label": title + " " + model.name}));
   }
@@ -473,8 +496,13 @@ function renderCatalog() {
   if (!catalog) return;
   const {models, job, notice} = catalog;
   const compare = $("compare-models").getAttribute("aria-expanded") === "true";
-  const key = JSON.stringify([models, notice, job?.id, job?.state, job?.error, pendingModel, snapshot?.model_state, compare]);
+  const key = JSON.stringify([catalog.active_id, models, notice, job?.id, job?.state, job?.source, job?.error, pendingModel, snapshot?.model_state, compare]);
   if (catalogView !== key) {
+    const download = $("hub-download");
+    if (download) {
+      const current = models.find(model => model.id === download.dataset.model);
+      download.disabled = !!pendingModel || modelBusy(job) || !canChooseDownload(current);
+    }
     const row = document.activeElement?.closest("[data-model-id]");
     const action = document.activeElement?.dataset.modelAction;
     const available = metricColumns.filter(({key}) => models.some(model => model[key] != null));
@@ -541,7 +569,7 @@ async function loadCatalog(manual = false) {
   }
 }
 
-async function changeModel(model, action, confirmed = false) {
+async function changeModel(model, action, options = {}) {
   if (pendingModel) return;
   if ($("modal").open) closeModal();
   clearTimeout(catalogTimer);
@@ -552,7 +580,7 @@ async function changeModel(model, action, confirmed = false) {
   delete $("catalog-error").dataset.connection;
   renderCatalog();
   try {
-    const result = await api("/api/models/" + encodeURIComponent(model.id) + "/" + action, "POST", confirmed ? {confirm: true} : {});
+    const result = await api("/api/models/" + encodeURIComponent(model.id) + "/" + action, "POST", options);
     if (result?.models && result.active_id === catalog.active_id) catalog = result;
     if (action === "remove") notify("Модель «" + model.name + "» удалена с Mac.");
   } catch (error) {

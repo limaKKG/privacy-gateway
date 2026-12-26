@@ -1,12 +1,13 @@
 import errno
 import hashlib
+import json
 import os
 import re
 import secrets
 import ssl
 import stat
 import sys
-from contextlib import closing, contextmanager, suppress
+from contextlib import closing, contextmanager, nullcontext, suppress
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -14,7 +15,7 @@ from urllib.parse import urljoin, urlsplit
 import certifi
 
 from .errors import GatewayError, require
-from .model_catalog import PACKAGES
+from .model_catalog import HUB_RELEASE, PACKAGES, RELEASE_PIN, ModelSource, packages
 
 _CHUNK = 256 * 1024
 _HUB = {
@@ -88,6 +89,48 @@ def _directory(path, parent=None, create=False):
     finally:
         if descriptor is not None:
             os.close(descriptor)
+
+
+def _source_fields(pairs):
+    fields = dict(pairs)
+    _valid(len(fields) == len(pairs))
+    return fields
+
+
+def model_source(root):
+    fallback = (
+        ModelSource(HUB_RELEASE)
+        if not HUB_RELEASE or RELEASE_PIN.fullmatch(HUB_RELEASE)
+        else ModelSource(invalid=True)
+    )
+    try:
+        with _directory(root) as directory:
+            if directory is None:
+                return fallback
+            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+            try:
+                fd = os.open("hub.json", flags, dir_fd=directory)
+            except FileNotFoundError:
+                return fallback
+            with os.fdopen(fd, "rb") as stream:
+                info = os.fstat(fd)
+                _valid(
+                    stat.S_ISREG(info.st_mode)
+                    and info.st_nlink == 1
+                    and info.st_uid == os.getuid()
+                    and not info.st_mode & 0o077
+                    and 0 < info.st_size <= 1024
+                )
+                raw = stream.read(1025)
+            _valid(len(raw) == info.st_size)
+            config = json.loads(raw, object_pairs_hook=_source_fields)
+            _valid(isinstance(config, dict) and config.keys() == {"release", "private"})
+            release = config["release"]
+            _valid(isinstance(release, str) and RELEASE_PIN.fullmatch(release))
+            _valid(type(config["private"]) is bool)
+            return ModelSource(release, config["private"])
+    except (GatewayError, OSError, ValueError, RecursionError):
+        return ModelSource(invalid=True)
 
 
 def _check(directory, files, removing=False):
@@ -164,7 +207,22 @@ def verify_package(path, model_id):
         _verify(directory, files)
 
 
-def _download(url, size, cancel):
+def _hub_token():
+    try:
+        from huggingface_hub import get_token
+
+        token = get_token()
+    except (ImportError, OSError, ValueError):
+        token = None
+    require(
+        token and re.fullmatch(r"hf_[a-zA-Z0-9_-]+", token),
+        "model_login_required",
+        401,
+    )
+    return token
+
+
+def _download(url, size, cancel, *, private=False):
     try:
         initial = urlsplit(url)
         require(
@@ -173,9 +231,18 @@ def _download(url, size, cancel):
             "model_download_failed",
             502,
         )
+        if private:
+            require(
+                initial.scheme == "https"
+                and not initial.query
+                and not initial.fragment
+                and initial.path.endswith("/weights.safetensors"),
+                "model_source_invalid",
+                409,
+            )
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         context.load_verify_locations(cafile=certifi.where())
-        for _ in range(6):
+        for hop in range(6):
             _cancelled(cancel)
             target = urlsplit(url)
             require(
@@ -186,6 +253,8 @@ def _download(url, size, cancel):
             with closing(HTTPSConnection(target.netloc, timeout=15, context=context)) as connection:
                 uri = target.path + ("?" + target.query if target.query else "")
                 headers = {"Accept-Encoding": "identity", "User-Agent": "Local-Privacy"}
+                if private and hop == 0:
+                    headers["Authorization"] = "Bearer " + _hub_token()
                 connection.request("GET", uri, headers=headers)
                 _cancelled(cancel)
                 with connection.getresponse() as response:
@@ -194,6 +263,10 @@ def _download(url, size, cancel):
                         require(location, "model_download_failed", 502)
                         url = urljoin(url, location)
                         continue
+                    if hop == 0 and response.status in {401, 403}:
+                        raise GatewayError("model_access_denied", 403)
+                    if hop == 0 and response.status == 404:
+                        raise GatewayError("model_release_unavailable", 404)
                     require(response.status == 200, "model_download_failed", 502)
                     _valid(response.getheader("Content-Encoding", "identity") == "identity")
                     _valid(response.getheader("Content-Length") in (None, str(size)))
@@ -208,12 +281,16 @@ def _download(url, size, cancel):
     raise GatewayError("model_download_failed", 502)
 
 
-def _copy(stage, files, source, progress, cancel, total):
+def _copy(stage, files, source, progress, cancel, total, private):
     received = 0
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
     for name, (size, _, url) in files.items():
         _cancelled(cancel)
-        chunks = _local(source, name, size) if source is not None else _download(url, size, cancel)
+        chunks = (
+            _local(source, name, size)
+            if source is not None
+            else _download(url, size, cancel, private=private and name == "weights.safetensors")
+        )
         with closing(chunks), os.fdopen(os.open(name, flags, 0o600, dir_fd=stage), "wb") as out:
             for chunk in chunks:
                 _cancelled(cancel)
@@ -238,9 +315,11 @@ def _same(store, name, directory):
     return os.path.samestat(os.stat(name, dir_fd=store, follow_symlinks=False), os.fstat(directory))
 
 
-def install(root, model_id, progress, cancel):
+def install(root, model_id, progress, cancel, *, hub=None, source=None):
     path = package_path(root, model_id)
-    files = _files(model_id)
+    require(source in (None, "remote", "local"), "model_source_invalid", 409)
+    hub = hub or model_source(root)
+    files = packages(hub.release)[model_id]
     total = sum(size for size, _, _ in files.values())
     _cancelled(cancel)
     progress(0, total)
@@ -251,10 +330,15 @@ def install(root, model_id, progress, cancel):
                 _verify(existing, files, cancel)
                 progress(total, total)
                 return path
-        with _directory(Path("inbox") / model_id, store) as source:
-            if source is not None:
-                _check(source, files)
+        inbox = (
+            nullcontext(None) if source == "remote" else _directory(Path("inbox") / model_id, store)
+        )
+        with inbox as local:
+            if local is not None:
+                _check(local, files)
             else:
+                require(source != "local", "model_import_required", 409)
+                require(not hub.invalid, "model_source_invalid", 409)
                 require(all(url for _, _, url in files.values()), "model_import_required", 409)
             disk = os.fstatvfs(store)
             require(disk.f_bavail * disk.f_frsize >= total + 64 * 1024**2, "model_disk_full", 507)
@@ -263,7 +347,7 @@ def install(root, model_id, progress, cancel):
             with _directory(temporary, store) as stage:
                 _valid(stage is not None)
                 try:
-                    _copy(stage, files, source, progress, cancel, total)
+                    _copy(stage, files, local, progress, cancel, total, hub.private)
                     _verify(stage, files, cancel)
                     _valid(_same(store, temporary, stage))
                     _cancelled(cancel)

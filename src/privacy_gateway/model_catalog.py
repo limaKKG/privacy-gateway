@@ -2,6 +2,7 @@ import json
 import math
 import os
 import re
+from dataclasses import dataclass
 
 HUB_RELEASE = os.environ.get("LPG_MODEL_RELEASE", "")
 ENCODER = (
@@ -32,6 +33,13 @@ WEIGHTS = {
 RELEASE_PIN = re.compile(r"([\w-]+/[\w-]+(?:\.[\w-]+)*)@([0-9a-f]{40})", re.ASCII)
 
 
+@dataclass(frozen=True)
+class ModelSource:
+    release: str = ""
+    private: bool = False
+    invalid: bool = False
+
+
 def packages(release):
     target = RELEASE_PIN.fullmatch(release)
     base = f"https://huggingface.co/{target[1]}/resolve/{target[2]}" if target else None
@@ -48,22 +56,30 @@ def packages(release):
 PACKAGES = packages(HUB_RELEASE)
 MODELS = {
     "gliner": (
-        "Стандартная", "По умолчанию",
+        "Стандартная",
+        "GLiNER",
+        "По умолчанию",
         "Для переписки и повседневных задач.",
         None,
     ),
     "s04": (
-        "Тщательная", "Меньше пропусков",
+        "Тщательная",
+        "Gateway Cover · S04",
+        "Меньше пропусков",
         "Лучше находит секреты в коде.",
         "Может скрыть лишнее, особенно в русском тексте.",
     ),
     "r05": (
-        "Бережная", "Меньше замен",
+        "Бережная",
+        "Gateway Select · R05",
+        "Меньше замен",
         "Реже меняет код, где нет секретов.",
         "Часто пропускает личные данные в русском тексте.",
     ),
     "t01": (
-        "Быстрая", "Минимум задержки",
+        "Быстрая",
+        "Gateway Flash · T01",
+        "Минимум задержки",
         "Для быстрых проб на тестовых текстах.",
         "Часто пропускает секреты. Не используйте для личных данных.",
     ),
@@ -84,7 +100,7 @@ def comparison(root):
 
 
 def describe(model_id, report):
-    name, tag, description, warning = MODELS[model_id]
+    name, technical_name, tag, description, warning = MODELS[model_id]
     metrics = report.get(model_id)
     metrics = metrics if isinstance(metrics, dict) else {}
     latency = metrics.get("latency_ms")
@@ -93,7 +109,7 @@ def describe(model_id, report):
     row = {
         "id": model_id,
         "name": name,
-        "technical_name": "GLiNER" if model_id == "gliner" else model_id.upper(),
+        "technical_name": technical_name,
         "tag": tag,
         "description": description,
         "warning": warning,

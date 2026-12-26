@@ -14,6 +14,7 @@ class ModelManager:
         self.runtime = runtime
         self.settings = settings
         self.root = Path(settings.runtime_dir).absolute() / "detectors"
+        self.hub = model_store.model_source(self.root)
         self.active_id = settings.detector
         self.notice = None
         self.task = None
@@ -60,10 +61,16 @@ class ModelManager:
         report = comparison(self.root)
         items = []
         enabled = self.settings.detector == "gliner"
+        notice = self.notice
+        if not enabled:
+            notice = "Включён режим «Только правила». Модели отключены."
+        elif self.hub.invalid:
+            warning = "Проверьте настройки Hugging Face. Импорт из папки по-прежнему доступен."
+            notice = f"{notice} {warning}" if notice else warning
         for key in MODELS:
             base = key == "gliner"
-            local = not base and model_store.import_available(self.root, key)
-            remote = not base and all(url for _, _, url in PACKAGES[key].values())
+            local = enabled and not base and model_store.import_available(self.root, key)
+            remote = enabled and not base and not self.hub.invalid and bool(self.hub.release)
             installed = enabled if base else model_store.installed(self.root, key)
             item = describe(key, report)
             item.update(
@@ -71,6 +78,9 @@ class ModelManager:
                 installed=installed,
                 incomplete=not base and not installed and model_store.incomplete(self.root, key),
                 available=enabled and (installed or local or remote),
+                local_available=local,
+                remote_available=remote,
+                private=remote and self.hub.private,
                 source="local" if local else "remote" if remote else None,
             )
             items.append(item)
@@ -78,9 +88,7 @@ class ModelManager:
             "active_id": self.active_id,
             "models": items,
             "job": self.job.copy() if self.job else None,
-            "notice": self.notice
-            if enabled
-            else "Включён режим «Только правила». Модели отключены.",
+            "notice": notice,
         }
 
     def idle(self):
@@ -92,7 +100,7 @@ class ModelManager:
         self.notice = None
         self.job = None
 
-    async def perform(self, key, action, confirm):
+    async def perform(self, key, action, confirm=None, source=None):
         require(key in MODELS, "model_not_found", 404)
         require(self.settings.detector == "gliner", "model_unavailable", 409)
         if action == "cancel":
@@ -128,10 +136,15 @@ class ModelManager:
                 model_store.remove(self.root, key)
                 self.job = None
                 return self.snapshot()
+            if source == "remote":
+                require(not self.hub.invalid, "model_source_invalid", 409)
+                require(self.hub.release, "model_unavailable", 409)
             stage = "downloading"
         self.cancel.clear()
         total = sum(v[0] for v in PACKAGES[key].values()) if action == "install" else 0
         self.job = dict(id=key, state=stage, received=0, total=total, error=None)
+        if source is not None:
+            self.job["source"] = source
         self.task = asyncio.create_task(self._run(key, action, self.job))
         return self.snapshot()
 
@@ -141,7 +154,15 @@ class ModelManager:
 
         try:
             if action == "install":
-                await asyncio.to_thread(model_store.install, self.root, key, progress, self.cancel)
+                await asyncio.to_thread(
+                    model_store.install,
+                    self.root,
+                    key,
+                    progress,
+                    self.cancel,
+                    hub=self.hub,
+                    source=job.get("source"),
+                )
             else:
                 await self._activate(key)
             job["state"] = "complete"
