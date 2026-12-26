@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "ru": {
+      "repo_id": "alrosait/pii-synthetic-ru",
+      "revision": "f4ca8b47473e6130fb9ff5b84e41a2844644c9fd",
+      "license": "MIT",
+      "language": "ru",
+      "files": [
+        {
+          "path": "raw/ru/synthetic_pii.jsonl",
+          "upstream_path": "synthetic_pii.jsonl",
+          "bytes": 3197925,
+          "sha256": "205a6fad30babb1e4a0f58f40cd93139f6ed6929dc7d483a6d51e1b3c3323016"
+        },
+        {
+          "path": "raw/ru/README.md",
+          "upstream_path": "README.md",
+          "bytes": 3815,
+          "sha256": "41d281be8f408b3ab845f807d9c25836df8106da4b7216273439c6d7955039ee"
+        }
+      ],
+      "url": "https://huggingface.co/datasets/alrosait/pii-synthetic-ru"
+    },
+    "en": {
+      "repo_id": "gretelai/gretel-pii-masking-en-v1",
+      "revision": "e06eb1499ca8d54470f085021cd8e54f9efac7fd",
+      "license": "Apache-2.0",
+      "language": "en",
+      "files": [
+        {
+          "path": "raw/en/train-00000-of-00001.parquet",
+          "upstream_path": "data/train-00000-of-00001.parquet",
+          "bytes": 20313313,
+          "sha256": "93169003eaa23d0499dbbe26794514216af22bc1bbee71b7b1e1f23edca5ce79"
+        },
+        {
+          "path": "raw/en/validation-00000-of-00001.parquet",
+          "upstream_path": "data/validation-00000-of-00001.parquet",
+          "bytes": 2031349,
+          "sha256": "3de64be0dddd0dc8a6a1a1368533cc1efe8a9ec290f87feaa064e4e78a5d22b8"
+        },
+        {
+          "path": "raw/en/test-00000-of-00001.parquet",
+          "upstream_path": "data/test-00000-of-00001.parquet",
+          "bytes": 2029143,
+          "sha256": "c89a6bffa838edb0f2fc6686bf35da4930944519ac97308b0b6e32298594b5b1"
+        },
+        {
+          "path": "raw/en/README.md",
+          "upstream_path": "README.md",
+          "bytes": 8266,
+          "sha256": "3dbe0511851d81bf8e73a3c72502a8b7ff9295d51d6b38e3b5690ab989a3d8bc"
+        }
+      ],
+      "url": "https://huggingface.co/datasets/gretelai/gretel-pii-masking-en-v1"
+    }
+  }
+}

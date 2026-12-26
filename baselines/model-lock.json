@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "resolved_date": "2026-12-03",
+  "models": {
+    "opf": {
+      "repo_id": "openai/privacy-filter",
+      "revision": "7ffa9a043d54d1be65afb281eddf0ffbe629385b",
+      "license": "apache-2.0",
+      "source_revision": "f7f00ca7fb869683eb732c010299d901457f19c3",
+      "source_package": "opf==0.1.0",
+      "parameters_hf_metadata": 1399486865,
+      "decoder": "official constrained BIOES Viterbi + pinned zero-bias calibration",
+      "compatibility": "Native OPF requires no Transformers. Transformers 4.51.0 lacks model_type openai_privacy_filter. HF 5.8.0 can load HF architecture but simple token classification pipeline is argmax and is a separate ablation, not official baseline.",
+      "integrity": "Explicit snapshot revision mandatory; default OPF first-use auto-download is unpinned. Require result.text==input text and summary.decoded_mismatch==False; otherwise retain ID with parse_error.",
+      "context_policy": "Pin 4096 for initial 3090 pilot; official implementation covers all tokens in non-overlapping windows and Viterbi decodes aggregate sequence. Record n_ctx and edge effects; do not claim 128k throughput.",
+      "files": {
+        "original/config.json": {
+          "sha256": "048a20604a3622de208d30df57cd5424bb583639b9ba20ddd7da593d3f89a248",
+          "size": 707
+        },
+        "original/model.safetensors": {
+          "sha256": "9c262cbe68a0c8a50590a648ef8341a2b7d3be1fa11dfb79893fe0b03ce57b5c",
+          "size": 2798984088
+        },
+        "original/dtypes.json": {
+          "sha256": "e936acb3d039b35ec55438af2fffd424a53c7685b895775c186b26c7df79fcc7",
+          "size": 4108
+        },
+        "original/viterbi_calibration.json": {
+          "sha256": "bbc8611ef08a55ed72d64856cbbbb9a91db8dfa881f0a92e2afbad6e4bbc775a",
+          "size": 372
+        }
+      },
+      "metadata_url": "https://huggingface.co/api/models/openai/privacy-filter/revision/7ffa9a043d54d1be65afb281eddf0ffbe629385b?blobs=true",
+      "weights_subdirectory": "original",
+      "tokenizer_asset": {
+        "url": "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken",
+        "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+        "file": "tiktoken-cache/fb374d419588a4632f3f557e76b4b70aebbca790"
+      },
+      "source_archive_url": "https://github.com/openai/privacy-filter/archive/f7f00ca7fb869683eb732c010299d901457f19c3.tar.gz",
+      "source_archive_sha256": "c79c613e3600bfee1357fb37528d439e703484f590552ffe9ef79a8050ccbe39",
+      "expected_versions": {
+        "opf": "0.1.0",
+        "torch": "2.8.0",
+        "tiktoken": "0.11.0",
+        "huggingface-hub": "0.36.0",
+        "safetensors": "0.6.2",
+        "numpy": "2.2.6"
+      },
+      "software_lock": {
+        "file": "opf-linux-py312.lock.txt",
+        "sha256": "ec66489986d65b99535cda2d7e03f42ddd2ec18cf26d68cd548d864a3cb00222",
+        "resolved_only_linux_install_not_run": true
+      },
+      "source_files_sha256": {
+        "opf/__init__.py": "f1058b7a2e3184a866707885638905546be4d226deb461b736b3fb2b90dce9a3",
+        "opf/__main__.py": "4cf6f72ab0f3d854653a943913838ac47d6745058c74d5bba333dae0f2698364",
+        "opf/_api.py": "145843b14d967ea287a6f0d40bea8eba2fcfbb9a0a0076ab436e36183e7be52f",
+        "opf/_cli/__init__.py": "b8f5982771df2acd1794000aa2e8f780665378c593a5676d59be8bc1044d422a",
+        "opf/_cli/args.py": "190d8d86843e4d4a98141929220d67d442b847ea45b78c0fc0825689a28528c5",
+        "opf/_cli/common.py": "39cad8057ce3cae439f93945318e09ae1bb771609f0c77ce8bbd1ae6f9b6c727",
+        "opf/_cli/render.py": "2e2315af60f4ab44e39242e47e36c49cf4e73976891fcd8a17a07e72e61076f5",
+        "opf/_common/__init__.py": "92b9460bb521d8d23d1aae8f1fd462a9ff095fbf6dadcfe79d907d855b574c18",
+        "opf/_common/checkpoint_download.py": "6791a0b40a87d19f59081a61bb45dbc9e469c1dbb775186b31b56b62f073205d",
+        "opf/_common/constants.py": "159692102facda9b54e5a58709f79ac90b53f9bd08e6aa2ce5ae283ff6ff06e5",
+        "opf/_common/env.py": "13eb9c9176cee0a2c64dba50e1bdb3e66a29b8f7c7358041fb852498a24263b9",
+        "opf/_common/label_space.py": "623571c1936909def62a9c078d6b42658a2563b727b9211800a1df7249addeac",
+        "opf/_common/terminal_colors.py": "9245718042734b0b7126defac81dc23368cd7dfce5b8365661c300cbcdff5074",
+        "opf/_core/__init__.py": "e9971043ee5bd492151741b15a50442fa467e22651898b369100863d81f28f30",
+        "opf/_core/decoding.py": "785cc314e62b783bf673fdbed09475125f1975d8f0f5cd8a4ee340257e47c926",
+        "opf/_core/runtime.py": "b3634f13963e551c259cb45a04b2f37e5552a27bc6e333ad8779ad24d3af4dcb",
+        "opf/_core/sequence_labeling.py": "03075733c692c43c4a0a9c08fd03df89d64a4f27e4a93186af22b631ec671c0c",
+        "opf/_core/spans.py": "4f245f345ceb6189ba609a5803b71b4b24c85544ea4dc3efb378d09c808172d6",
+        "opf/_eval/__init__.py": "84dd3b4e5ffa8aa5d36f4b5752de2aec5c035ad9b2431600ec9324448de095a9",
+        "opf/_eval/args.py": "c6999f827a204199c17e73a8cd610f21d73e95a3a6d6c304fdeef6e20fba8fa1",
+        "opf/_eval/data.py": "a80578a936af5722808df84fb5bfb9fd3757ac2164332c53a7b36098cb297886",
+        "opf/_eval/metrics.py": "d323800bcd7032bc14e6b99c3b9b4db4a7a1a2abe21e91c5a0de49bcfc54b772",
+        "opf/_eval/preprocess.py": "01e2acf84019bb9573637f8962d6aeac60fb89bb820554e202fd3ff6c6037e0a",
+        "opf/_eval/render.py": "f791a945859f4242b9a21f937addcd01a0a59ae81ef009b633735c77a162ad9a",
+        "opf/_eval/runner.py": "bc83347bd08c8e28de40bf68806a96aca376ae1e54620c1cbe5d440ebb387ad7",
+        "opf/_model/__init__.py": "dfa2c0beab0d20a2d2d353970dc39631541c973962434b4e9d90deee8219ccd9",
+        "opf/_model/model.py": "defec4c5e398d948c0cbc09b9429c61f44d4520681250bbae89f0805477dea42",
+        "opf/_model/triton_moe.py": "98fb7ae570e65c9ec20efe2867f9b9745daa22650466b0298fcd5cf10b0b0d56",
+        "opf/_model/weights.py": "ee5097ecfbceaab3a44741f2e2381ebe3ba408a19cbd4376602547c35d3f93b5",
+        "opf/_train/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "opf/_train/args.py": "1a0edc55160f1e1dabdce13189f2c22b36179a4cb3e2558e298a3355d74ed00e",
+        "opf/_train/runner.py": "be68f8050c040fdc665140979db2c2c013ea0c211a8aa0843cf9cadea671de35"
+      }
+    },
+    "gliner2": {
+      "repo_id": "fastino/gliner2-privacy-filter-PII-multi",
+      "revision": "1cb4166094dc58fa8d836429f060d6c95f62b495",
+      "license": "apache-2.0",
+      "runtime": "gliner2[local]==2.2.0",
+      "source_revision": "5be80525b648a2fb20246958421b885ae9e49fbb",
+      "parameters_hf_metadata": 307098645,
+      "model_card_parameters": 205000000,
+      "discrepancy": "Use 307.1M total from pinned checkpoint metadata; 205M is inconsistent card text.",
+      "encoder": "microsoft/mdeberta-v3-base; embedded weights/config, no separate encoder download needed when full local snapshot exists",
+      "encoder_license": "mit",
+      "encoder_provenance_revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+      "result_schema": "result[\"entities\"][native_label] -> [{text,confidence,start,end}]",
+      "unicode_policy": "Returned start/end are Python Unicode code-point offsets into original text, end-exclusive. Trim outer Unicode whitespace only within reported [start,end); require original substring equals entity text. Never text.find; repeated names must keep distinct offsets.",
+      "known_edge_case": {
+        "text": "  Alice\tSmith  ",
+        "raw": {
+          "text": "Smith",
+          "start": 8,
+          "end": 15
+        },
+        "normalized": {
+          "start": 8,
+          "end": 13
+        }
+      },
+      "max_span_width": 8,
+      "span_width_unit": "default regex word-splitter tokens; email/URL can be one token; phone punctuation consumes tokens. A gold span >8 splitter tokens is structurally unrepresentable in this checkpoint.",
+      "length_policy": "Do not silently set max_len: it truncates word tokens. Measure len(model.processor.transform_record(chunk, model.create_schema().entities(native_labels), max_len=None).input_ids), budget <=512 including schema, binary-shrink word chunks with 32-word overlap; never drop tail. Fixed word chunk_size alone cannot enforce subtoken budget. If even one token/schema is too long, retain ID with explicit input_too_long error.",
+      "languages": "PII adaptation documented only EN FR ES DE IT PT NL. Encoder is multilingual CC100 and supports Russian; Russian PII zero-shot performance remains unmeasured.",
+      "why_not_1_3_2": "Wheel lacks current tokenizer metadata normalization and from_pretrained ignores revision kwargs in nested downloads; 2.2.0 CPU API passes and has explicit hub options, but local snapshot still needed for tokenizer pin.",
+      "files": {
+        "config.json": {
+          "sha256": "164f17362bcf9d114067d3465e7374bfdd79ce6b605acb745de5a49dabb9595c",
+          "size": 252
+        },
+        "encoder_config/config.json": {
+          "sha256": "f27dd63cc43a248d2566f0b6ad7a115db353676ce0561dcbca45bac766464c1a",
+          "size": 895
+        },
+        "model.safetensors": {
+          "sha256": "0280f6f39f6012da50b6640bad438d9b7e763a1b0102094115d1b710c4dd79b6",
+          "size": 1228421964
+        },
+        "tokenizer.json": {
+          "sha256": "f6df10ec83bea993035b2dd7c39345a3d4fcf23421c2adb6cb4ffc1e6d1bc4b5",
+          "size": 16020604
+        },
+        "tokenizer_config.json": {
+          "sha256": "233beed1f1095cccfc7907cde31a8d90a0c6aa4fdfaf6493f8e55fd162e81ae6",
+          "size": 711
+        }
+      },
+      "metadata_url": "https://huggingface.co/api/models/fastino/gliner2-privacy-filter-PII-multi/revision/1cb4166094dc58fa8d836429f060d6c95f62b495?blobs=true",
+      "weights_subdirectory": ".",
+      "expected_versions": {
+        "gliner2": "2.2.0",
+        "torch": "2.8.0",
+        "transformers": "4.51.0",
+        "tokenizers": "0.21.1",
+        "huggingface-hub": "0.36.0",
+        "safetensors": "0.6.2",
+        "numpy": "2.2.6"
+      },
+      "software_lock": {
+        "file": "gliner2-linux-py312.lock.txt",
+        "sha256": "e92826b9f90761bc9e3cf5eb76a27a2323e0485373d91c1ccbf5ddca6e4021bc",
+        "resolved_only_linux_install_not_run": true
+      }
+    },
+    "product": {
+      "repo_id": "urchade/gliner_multi_pii-v1",
+      "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+      "license": "Apache-2.0",
+      "encoder": "microsoft/mdeberta-v3-base",
+      "encoder_revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+      "parameters": 288949504,
+      "trained_here": false,
+      "format": "safetensors",
+      "files": {
+        "UPSTREAM_MODEL_CARD.md": {
+          "sha256": "5922e242558f1608f734dd23bb4a26fd2986254202131aa1d86153692181953e"
+        },
+        "added_tokens.json": {
+          "sha256": "030e747c4ca7992a3ac794c6fda9919352c88ae722e85178217cd083b450078d"
+        },
+        "gliner_config.json": {
+          "sha256": "79c4e077211fca31cfc8c7beb896ad090f33345bba11e0318fe7000bdf1eee08"
+        },
+        "model.safetensors": {
+          "sha256": "cd7aa7a88fe1cdc03ac8e3c2940708d245a9744f4b7102d758e4d0618abb6829"
+        },
+        "special_tokens_map.json": {
+          "sha256": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9"
+        },
+        "spm.model": {
+          "sha256": "13c8d666d62a7bc4ac8f040aab68e942c861f93303156cc28f5c7e885d86d6e3"
+        },
+        "tokenizer.json": {
+          "sha256": "deb8c80067fb15f9e37f96b8e3a8f8d125f6d6d98a2d3445dac99dc6085adca9"
+        },
+        "tokenizer_config.json": {
+          "sha256": "ec50aa121a963ca8fbed5f0dd95cc5275b3ade17eaf4a1d28478aa548c767243"
+        }
+      },
+      "expected_versions": {
+        "torch": "2.8.0",
+        "transformers": "4.50.3",
+        "gliner": "0.2.22",
+        "tokenizers": "0.21.4",
+        "huggingface-hub": "0.36.0",
+        "safetensors": "0.8.0"
+      }
+    }
+  },
+  "environment_policy": "Independent Linux x86_64 Python 3.12 environments; no product or training environment upgrade; no remote execution recorded."
+}

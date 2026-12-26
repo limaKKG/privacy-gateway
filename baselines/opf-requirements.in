@@ -1,0 +1,7 @@
+opf @ https://github.com/openai/privacy-filter/archive/f7f00ca7fb869683eb732c010299d901457f19c3.tar.gz
+torch==2.8.0
+tiktoken==0.11.0
+huggingface-hub==0.36.0
+safetensors==0.6.2
+numpy==2.2.6
+packaging==25.0

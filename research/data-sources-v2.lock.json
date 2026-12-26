@@ -1,0 +1,72 @@
+{
+  "annotation_guideline_version": "local-privacy-guidelines-v3",
+  "auxiliary_sources": [
+    {
+      "complete_target_supervision": false,
+      "files": [
+        {
+          "bytes": 7280,
+          "path": "README.md",
+          "sha256": "5b59cb770e9ce1e139948d4d4e02eab55351dc89494362739ffd2d043c1e4c0b"
+        },
+        {
+          "bytes": 12693690,
+          "path": "train.csv",
+          "sha256": "612586403223c0a1d8f23281b8f299e20c53287ceafeca4cb33e15937853f6c6"
+        }
+      ],
+      "license": "MIT",
+      "purpose": "partial-source reannotation only",
+      "repo_id": "redmadrobot-rnd/pii_train",
+      "revision": "1a74b9f108bf8c4a5f06c00243ad3bc5c01d6aa5",
+      "rows": 17137,
+      "source_split": "train"
+    },
+    {
+      "complete_target_supervision": false,
+      "files": [
+        {
+          "bytes": 11358,
+          "path": "LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "bytes": 288,
+          "path": "NOTICE",
+          "sha256": "c193ed2a9983f7ac23403158bb18808a83f4d0c7ede331590b1872406261d673"
+        },
+        {
+          "bytes": 13566,
+          "path": "README.md",
+          "sha256": "3ea184dae4075d58e8e2d3cb6ade86b7704a71a49701d6c63f4fdf1de8aa3a95"
+        },
+        {
+          "bytes": 983,
+          "path": "SHA256SUMS",
+          "sha256": "eddf60cf35057d5f3526e03bf8fcb5973900faefffabb1cc7a88ec6479a2d9d8"
+        },
+        {
+          "bytes": 13923642,
+          "path": "data/train.parquet",
+          "sha256": "c11eb34f60a2fb6dbf43fe2ba38f9af6e9d7eee0e73f8c63cdf622e882c8d16e"
+        }
+      ],
+      "license": "Apache-2.0",
+      "purpose": "partial-source reannotation only",
+      "repo_id": "Powpowpow23/ru-pii-ner-data",
+      "revision": "55acbec07fb04a18455111a34337cb515a7f821e",
+      "rows": 104111,
+      "source_split": "train"
+    }
+  ],
+  "blocked_sources": {
+    "NEREL": "distribution license not cleared for intake",
+    "Sanorian/ru-pii-synthetic": "weak incomplete labels; no original character-text contract",
+    "hivetrace/pii-bench": "public evaluation only; never training"
+  },
+  "generator_revision": "developer-scenarios-v3.1",
+  "intake_receipt_sha256": "524fa8cb43f1905f2dc115ec97cd73f7703db71dfa779f46ae24171ee88614b6",
+  "policy_version": "contextual-privacy-v3",
+  "schema_version": 2,
+  "supervision_policy": "No subtype mapping establishes complete coarse-class annotation. Preserve originals; no O labels or full-class SFT eligibility inferred."
+}

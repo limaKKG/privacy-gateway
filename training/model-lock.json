@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "resolved_via": "https://huggingface.co/api/models/{repo_id}",
+  "resolved_date": "2026-12-01",
+  "models": {
+    "qwen-0.6b": {
+      "repo_id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "optional": false,
+      "license": "apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    "qwen-1.7b": {
+      "repo_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "optional": false,
+      "license": "apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "qwen-4b": {
+      "repo_id": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "optional": true,
+      "license": "apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B/tree/1cfa9a7208912126459214e8b04321603b3df60c"
+    },
+    "qwen-8b": {
+      "repo_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "optional": true,
+      "license": "apache-2.0",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "gliner": {
+      "repo_id": "urchade/gliner_multi_pii-v1",
+      "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+      "encoder_repo_id": "microsoft/mdeberta-v3-base",
+      "encoder_revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+      "optional": false,
+      "license": "apache-2.0",
+      "source_url": "https://huggingface.co/urchade/gliner_multi_pii-v1/tree/1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+      "encoder_license": "mit",
+      "encoder_source_url": "https://huggingface.co/microsoft/mdeberta-v3-base/tree/a0484667b22365f84929a935b5e50a51f71f159d"
+    },
+    "mmbert-small": {
+      "repo_id": "jhu-clsp/mmBERT-small",
+      "revision": "abc32620dd4f6ab06f5fbe905dc25f310618e09f",
+      "optional": false,
+      "license": "mit",
+      "source_url": "https://huggingface.co/jhu-clsp/mmBERT-small/tree/abc32620dd4f6ab06f5fbe905dc25f310618e09f",
+      "architecture": "ModernBertForTokenClassification",
+      "checkpoint_architecture": "ModernBertForMaskedLM",
+      "parameters": 140897536,
+      "embedding_parameters": 98304000,
+      "download_allow_patterns": [
+        "config.json",
+        "pytorch_model.bin",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json"
+      ],
+      "token_classification_parameters": 140649621
+    }
+  }
+}

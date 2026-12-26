@@ -1,0 +1,1350 @@
+{
+  "exclusions_and_intake": {
+    "dev": {
+      "mbpp": {
+        "read": 90
+      },
+      "mozilla": {
+        "no_mapped_span": 36,
+        "other_language_or_source": 15215,
+        "read": 15465,
+        "unmapped_span_DOB": 34,
+        "unmapped_span_IGNORE": 449,
+        "unmapped_span_LOCATION": 121
+      },
+      "ru": {
+        "cross_split_identifier_surface": 21,
+        "nested_or_overlapping_spans_omitted": 8524,
+        "no_mapped_span": 2390,
+        "read": 11298,
+        "unmapped_span_BIRTH_PLACE": 2071,
+        "unmapped_span_CITIZENSHIP": 1243,
+        "unmapped_span_CITY": 3462,
+        "unmapped_span_COUNTRY": 1328,
+        "unmapped_span_DATE_OF_BIRTH": 3010,
+        "unmapped_span_DEPARTMENT_CODE": 1128,
+        "unmapped_span_DISTRICT": 455,
+        "unmapped_span_PASSPORT_ISSUER": 1451,
+        "unmapped_span_PASSPORT_ISSUE_DATE": 1636,
+        "unmapped_span_POSTCODE": 2157,
+        "unmapped_span_REGION": 808
+      }
+    },
+    "final": {
+      "cred": {
+        "ambiguous_or_out_of_scope": 6569,
+        "blank_surface": 1,
+        "longer_than_12000": 212,
+        "no_candidate_bounds": 33779,
+        "read": 67896,
+        "within_split_duplicate": 4779
+      },
+      "humaneval": {
+        "read": 1148
+      },
+      "mozilla": {
+        "no_mapped_span": 1270,
+        "other_language_or_source": 8633,
+        "read": 10476,
+        "unmapped_span_DATE": 319,
+        "unmapped_span_DOB": 325,
+        "unmapped_span_IGNORE": 40,
+        "unmapped_span_LOCATION": 219,
+        "unmapped_span_ORG": 144,
+        "unmapped_span_PRODUCT": 179,
+        "unmapped_span_PUBLIC_NAME": 96
+      },
+      "rubench": {
+        "no_mapped_span": 701,
+        "read": 2841,
+        "unmapped_span_CITY": 336,
+        "unmapped_span_COUNTRY": 238,
+        "unmapped_span_DISTRICT": 161,
+        "unmapped_span_REGION": 176,
+        "unmapped_span_URL": 204,
+        "unrecoverable_bio": 3
+      },
+      "trace": {
+        "no_mapped_span": 64,
+        "read": 500,
+        "unmapped_span_other_pii": 211,
+        "unmapped_span_private_date": 221,
+        "unmapped_span_private_url": 207
+      }
+    },
+    "pool": {
+      "algorithms": {
+        "excluded_attribution_or_pattern": 522,
+        "excluded_topic": 192,
+        "outside_sample_length": 864,
+        "read": 4688
+      },
+      "mbpp": {
+        "cross_split_structure": 14,
+        "read": 374
+      },
+      "mozilla": {
+        "cross_split_identifier_surface": 20,
+        "cross_split_masked_template": 2,
+        "no_mapped_span": 24041,
+        "other_language_or_source": 336820,
+        "read": 385669,
+        "unmapped_span_DATE": 5181,
+        "unmapped_span_DOB": 3191,
+        "unmapped_span_IGNORE": 34198,
+        "unmapped_span_LOCATION": 11945,
+        "unmapped_span_ORG": 4448,
+        "unmapped_span_PRODUCT": 3756,
+        "unmapped_span_PUBLIC_NAME": 3068,
+        "within_split_duplicate": 3
+      },
+      "ru": {
+        "cross_split_identifier_surface": 4765,
+        "nested_or_overlapping_spans_omitted": 97922,
+        "no_mapped_span": 10768,
+        "read": 104111,
+        "unmapped_span_BIRTH_PLACE": 13394,
+        "unmapped_span_CITIZENSHIP": 8001,
+        "unmapped_span_CITY": 37316,
+        "unmapped_span_COUNTRY": 13735,
+        "unmapped_span_DATE_OF_BIRTH": 20438,
+        "unmapped_span_DEPARTMENT_CODE": 8309,
+        "unmapped_span_DISTRICT": 4776,
+        "unmapped_span_PASSPORT_ISSUER": 10298,
+        "unmapped_span_PASSPORT_ISSUE_DATE": 11354,
+        "unmapped_span_POSTCODE": 20973,
+        "unmapped_span_REGION": 8861
+      },
+      "rulog": {
+        "cross_split_identifier_surface": 3763,
+        "cross_split_masked_template": 219,
+        "no_mapped_span": 4429,
+        "read": 17137,
+        "unmapped_span_CITY": 2496,
+        "unmapped_span_COUNTRY": 1836,
+        "unmapped_span_DISTRICT": 1691,
+        "unmapped_span_REGION": 1643,
+        "unmapped_span_URL": 2074,
+        "unrecoverable_bio": 1429,
+        "within_split_duplicate": 31
+      }
+    }
+  },
+  "files": {
+    "dev.blind.jsonl": "91cf2caaec6950824cca78cfce62341241a90e0fb3068ffb86b4dc3e14369b59",
+    "dev.jsonl": "aef85baacb240e9533b0ea05b9bb52105d10e0cbbdc6ed1cc33c8679673cac4d",
+    "final.blind.jsonl": "f5b4c1b82bf935f469707b648fc6669d2b1b41f01fc47c9bae461ce21f0fe055",
+    "final.jsonl": "f8d99879ec8ff37caf890dfe30ac68f2f2de036692edef01f65edf5ea2eebe31",
+    "pool.jsonl": "7ece385409a4447e53bb7e65910f64f50e2a1b70305b2c11f40a037f3edf9a66",
+    "train.jsonl": "d3aab91e63b28e5c8b723bdf1c942647796cc7926c9dda428a1a4507238080db"
+  },
+  "lock_sha256": "da2d9466f8a10ce25bc916f7cc17996438218473fc43ab0fabe4a8f55902d747",
+  "previous": {
+    "data/prepared/calibration.jsonl.gz": {
+      "rows": 2614,
+      "sha256": "17cc64588b52c94005d3fd06aeeb88aaf9f560391a40c734f4ca97e91d5f6132"
+    },
+    "data/prepared/dev.jsonl.gz": {
+      "rows": 11065,
+      "sha256": "1c3079e92d76708a814d06f2bfd22cf31dc866085604ba24599347657c16799e"
+    },
+    "data/prepared/public_eval.jsonl.gz": {
+      "rows": 8827,
+      "sha256": "0687b34a3755b1ffa1b2e8d604a708ff3f1f97fe5299e270b0fc40ed34295d6f"
+    },
+    "data/prepared/train.jsonl.gz": {
+      "rows": 44194,
+      "sha256": "dcec433de055dcf337917a1feb0fd5f62d0014afe3259c6af26168318cc87a59"
+    },
+    "data/research-v1/canonical/dev.jsonl.gz": {
+      "rows": 11660,
+      "sha256": "61c32d4906ed099d8c730d3fb6041be5711493f5239993ff07f4eb49aeb0b4b0"
+    },
+    "data/research-v1/canonical/train.jsonl.gz": {
+      "rows": 48241,
+      "sha256": "d0b5005a9859b042b29a3c0503a2c0339902b65f8893e1ea77de2ad677fb41dc"
+    },
+    "data/research-v2/extraction/canonical/dev.jsonl.gz": {
+      "rows": 2400,
+      "sha256": "86588efc0fbe62b53ac3fb255ab16f0299ac34fda52ddb5e8c2655ebb4789139"
+    },
+    "data/research-v2/extraction/canonical/train.jsonl.gz": {
+      "rows": 6800,
+      "sha256": "f0ceb9bd3724f9cb31fc98f13f42ec477518cb612dc9e65c7c9f6241f07ceefa"
+    },
+    "data/research-v2/policy/canonical/dev.jsonl.gz": {
+      "rows": 2400,
+      "sha256": "33266e5b2907237d43af7ffd42b945e7190ad5e8216a82032df016acc7ce198e"
+    },
+    "data/research-v2/policy/canonical/train.jsonl.gz": {
+      "rows": 4800,
+      "sha256": "278a57e6638fa7b9e901e3bf98d7420b5573bb290543cad486c62582b0232e69"
+    },
+    "runs/codex-study/data/dev.jsonl": {
+      "rows": 720,
+      "sha256": "80615224e591bcf0cf8a2cb824ee7a5270543d4d5c114ad7bb87c35d112c3d40"
+    },
+    "runs/codex-study/data/train.jsonl": {
+      "rows": 2880,
+      "sha256": "1bbdf5c5a03286fcadd25dff1f603efdeaf97f715dc5c3580dd43135cf7e4ee3"
+    },
+    "runs/confirm/gold.jsonl": {
+      "rows": 2488,
+      "sha256": "f94c19de360e8293cea23173066da5ed9eab5b9009a0979c10a2f3704287c46d"
+    }
+  },
+  "seed": 42,
+  "splits": {
+    "dev": {
+      "distinct": {
+        "code": 90,
+        "family": 4069,
+        "group": 12071,
+        "identifier_surface": 14498,
+        "masked_template": 12689,
+        "normalized": 15041,
+        "secret_surface": 4333,
+        "structure": 90
+      },
+      "pairs": 2970,
+      "rows": 15041,
+      "sources": {
+        "challenge": {
+          "case": {
+            "at_end": 240,
+            "at_start": 240,
+            "context_only": 240,
+            "crlf": 240,
+            "diff": 240,
+            "dual": 240,
+            "format_control": 240,
+            "fragments": 240,
+            "frame": 240,
+            "header": 240,
+            "json_escape": 240,
+            "literal": 240,
+            "near_twin": 240,
+            "nested": 240,
+            "nfd": 240,
+            "no_keyword": 240,
+            "percent": 240,
+            "pin": 240,
+            "punctuation": 240,
+            "repeated": 240,
+            "surround": 240,
+            "uri_query": 240,
+            "userinfo": 240,
+            "window": 240
+          },
+          "code_language": {
+            "bash": 288,
+            "c": 288,
+            "cpp": 288,
+            "csharp": 288,
+            "dart": 288,
+            "go": 288,
+            "java": 288,
+            "javascript": 288,
+            "kotlin": 288,
+            "lua": 288,
+            "perl": 288,
+            "php": 288,
+            "python": 288,
+            "r": 288,
+            "ruby": 288,
+            "rust": 288,
+            "scala": 288,
+            "sql": 288,
+            "swift": 288,
+            "typescript": 288
+          },
+          "counts": {
+            "clean": 1440,
+            "codepoints": 2705169,
+            "complete": 5760,
+            "documents": 5760,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 8593,
+            "positive": 4320,
+            "secret_documents": 2880
+          },
+          "families": 24,
+          "groups": 2880,
+          "labels": {
+            "ADDRESS": 768,
+            "CLIENT_ID": 752,
+            "CONTACT_EMAIL": 738,
+            "CONTACT_PHONE": 750,
+            "FINANCIAL_ID": 762,
+            "GOVERNMENT_ID": 742,
+            "PERSON": 772,
+            "PRIVATE_LOCATION_OR_PATH": 734,
+            "PRIVATE_ORG": 776,
+            "SECRET": 3480
+          },
+          "language": {
+            "en": 1920,
+            "mixed": 1920,
+            "ru": 1920
+          },
+          "role": {
+            "history": 1454,
+            "tool": 1436,
+            "user": 2870
+          }
+        },
+        "mbpp": {
+          "case": {
+            "after": 62,
+            "before": 54,
+            "between": 64
+          },
+          "code_language": {
+            "python": 180
+          },
+          "counts": {
+            "clean": 90,
+            "codepoints": 56174,
+            "complete": 180,
+            "documents": 180,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 771,
+            "positive": 90,
+            "secret_documents": 90
+          },
+          "families": 90,
+          "groups": 90,
+          "labels": {
+            "SECRET": 90
+          },
+          "language": {
+            "en": 180
+          },
+          "role": {
+            "user": 180
+          }
+        },
+        "mozilla": {
+          "case": {
+            "openpii": 214
+          },
+          "code_language": {
+            "none": 214
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 65306,
+            "documents": 214,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 735,
+            "positive": 214,
+            "positive_only": 214,
+            "secret_documents": 0
+          },
+          "families": 214,
+          "groups": 214,
+          "labels": {
+            "ADDRESS": 97,
+            "CLIENT_ID": 194,
+            "PERSON": 200
+          },
+          "language": {
+            "en": 214
+          },
+          "role": {
+            "user": 214
+          }
+        },
+        "ru": {
+          "case": {
+            "synthetic_ru": 8887
+          },
+          "code_language": {
+            "none": 8887
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 1350100,
+            "documents": 8887,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 408,
+            "positive": 8887,
+            "positive_only": 8887,
+            "secret_documents": 1171
+          },
+          "families": 3741,
+          "groups": 8887,
+          "labels": {
+            "ADDRESS": 6350,
+            "CONTACT_EMAIL": 1353,
+            "CONTACT_PHONE": 1819,
+            "FINANCIAL_ID": 1117,
+            "GOVERNMENT_ID": 4310,
+            "PERSON": 3136,
+            "SECRET": 1239
+          },
+          "language": {
+            "ru": 8887
+          },
+          "role": {
+            "user": 8887
+          }
+        }
+      }
+    },
+    "final": {
+      "distinct": {
+        "code": 1148,
+        "family": 3269,
+        "group": 30018,
+        "identifier_surface": 21449,
+        "masked_template": 31960,
+        "normalized": 34334,
+        "secret_surface": 16688,
+        "structure": 1145
+      },
+      "pairs": 4316,
+      "rows": 34334,
+      "sources": {
+        "challenge": {
+          "case": {
+            "at_end": 264,
+            "at_start": 264,
+            "context_only": 264,
+            "crlf": 264,
+            "diff": 264,
+            "dual": 264,
+            "format_control": 264,
+            "fragments": 264,
+            "frame": 264,
+            "header": 264,
+            "json_escape": 264,
+            "literal": 264,
+            "near_twin": 264,
+            "nested": 264,
+            "nfd": 264,
+            "no_keyword": 264,
+            "percent": 264,
+            "pin": 264,
+            "punctuation": 264,
+            "repeated": 264,
+            "surround": 264,
+            "uri_query": 264,
+            "userinfo": 264,
+            "window": 264
+          },
+          "code_language": {
+            "bash": 288,
+            "c": 288,
+            "cpp": 288,
+            "csharp": 288,
+            "dart": 288,
+            "elixir": 288,
+            "go": 288,
+            "haskell": 288,
+            "java": 288,
+            "javascript": 288,
+            "kotlin": 288,
+            "lua": 288,
+            "php": 288,
+            "powershell": 288,
+            "python": 288,
+            "ruby": 288,
+            "rust": 288,
+            "scala": 288,
+            "sql": 288,
+            "swift": 288,
+            "typescript": 288,
+            "zig": 288
+          },
+          "counts": {
+            "clean": 1584,
+            "codepoints": 2939492,
+            "complete": 6336,
+            "documents": 6336,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 8634,
+            "positive": 4752,
+            "secret_documents": 3168
+          },
+          "families": 24,
+          "groups": 3168,
+          "labels": {
+            "ADDRESS": 786,
+            "CLIENT_ID": 836,
+            "CONTACT_EMAIL": 836,
+            "CONTACT_PHONE": 814,
+            "FINANCIAL_ID": 832,
+            "GOVERNMENT_ID": 902,
+            "PERSON": 840,
+            "PRIVATE_LOCATION_OR_PATH": 784,
+            "PRIVATE_ORG": 870,
+            "SECRET": 3828
+          },
+          "language": {
+            "en": 2112,
+            "mixed": 2112,
+            "ru": 2112
+          },
+          "role": {
+            "history": 1622,
+            "tool": 1598,
+            "user": 3116
+          }
+        },
+        "cred": {
+          "case": {
+            "annotated_decoy": 10774,
+            "api_key": 6339,
+            "password": 2953,
+            "private_key": 267,
+            "token": 2223
+          },
+          "code_language": {
+            "(none)": 452,
+            "04": 4,
+            "1": 6,
+            "adoc": 8,
+            "asciidoc": 81,
+            "axaml": 9,
+            "backup": 1,
+            "bash": 2,
+            "bat": 3,
+            "bats": 24,
+            "bazel": 11,
+            "build": 1,
+            "bundle": 5,
+            "bzl": 2,
+            "c": 113,
+            "cast": 3,
+            "cf": 2,
+            "cjs": 10,
+            "cljc": 1,
+            "cmd": 2,
+            "cnf": 22,
+            "coffee": 1,
+            "conf": 68,
+            "config": 19,
+            "cpp": 48,
+            "creds": 2,
+            "csharp": 333,
+            "csv": 2,
+            "dart": 3,
+            "dist": 8,
+            "edited": 1,
+            "eex": 6,
+            "env": 11,
+            "erb": 5,
+            "ex": 15,
+            "example": 76,
+            "exs": 21,
+            "ext": 1,
+            "gni": 4,
+            "go": 2674,
+            "golden": 9,
+            "gradle": 20,
+            "graphql": 2,
+            "groovy": 27,
+            "gtpl": 2,
+            "h": 2,
+            "haml": 2,
+            "har": 5,
+            "hpp": 3,
+            "hs": 29,
+            "html": 163,
+            "idl": 3,
+            "in": 17,
+            "inc": 2,
+            "ini": 15,
+            "ipynb": 6,
+            "j": 2,
+            "j2": 50,
+            "java": 574,
+            "javascript": 810,
+            "jenkinsfile": 1,
+            "json": 3032,
+            "jsp": 10,
+            "jwt": 1,
+            "key": 36,
+            "kotlin": 119,
+            "ks": 1,
+            "ldif": 21,
+            "ldml": 4,
+            "less": 9,
+            "libsonnet": 6,
+            "lock": 109,
+            "log": 38,
+            "lua": 7,
+            "m": 68,
+            "manifest": 2,
+            "markdown": 86,
+            "md": 1029,
+            "mdx": 8,
+            "mjs": 136,
+            "mk": 2,
+            "moo": 2,
+            "ndjson": 24,
+            "odd": 1,
+            "oracle": 1,
+            "patch": 3,
+            "pem": 20,
+            "php": 383,
+            "pl": 14,
+            "pm": 14,
+            "pod": 6,
+            "postinst": 4,
+            "pp": 12,
+            "properties": 69,
+            "proto": 20,
+            "ps1": 22,
+            "pxd": 1,
+            "pyi": 1,
+            "python": 1111,
+            "pyx": 1,
+            "r": 5,
+            "rake": 2,
+            "response": 1,
+            "resx": 137,
+            "rrc": 53,
+            "rsa": 3,
+            "rsp": 24,
+            "rst": 88,
+            "ruby": 652,
+            "rust": 20,
+            "sample": 2,
+            "scala": 35,
+            "shell": 124,
+            "snap": 3,
+            "sql": 42,
+            "strings": 15,
+            "swift": 6,
+            "t": 23,
+            "td": 8,
+            "template": 6,
+            "test": 11,
+            "tf": 23,
+            "tfstate": 34,
+            "tl": 8,
+            "tmpl": 1,
+            "token": 1,
+            "toml": 76,
+            "travis": 2,
+            "tsx": 12,
+            "txt": 6724,
+            "typescript": 388,
+            "vsmdi": 1,
+            "vue": 17,
+            "xaml": 185,
+            "yaml": 1587
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 9373416,
+            "documents": 22556,
+            "hard_negative_candidates": 10774,
+            "max_codepoints": 11939,
+            "positive": 11782,
+            "positive_only": 22556,
+            "secret_documents": 11782
+          },
+          "families": 328,
+          "groups": 22556,
+          "labels": {
+            "SECRET": 11782
+          },
+          "language": {
+            "und": 22556
+          },
+          "role": {
+            "file": 22556
+          }
+        },
+        "humaneval": {
+          "case": {
+            "after": 732,
+            "before": 768,
+            "between": 796
+          },
+          "code_language": {
+            "cpp": 328,
+            "go": 328,
+            "java": 328,
+            "javascript": 328,
+            "python": 656,
+            "rust": 328
+          },
+          "counts": {
+            "clean": 1148,
+            "codepoints": 1941915,
+            "complete": 2296,
+            "documents": 2296,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 3194,
+            "positive": 1148,
+            "secret_documents": 1148
+          },
+          "families": 164,
+          "groups": 1148,
+          "labels": {
+            "SECRET": 1148
+          },
+          "language": {
+            "en": 1968,
+            "ru": 328
+          },
+          "role": {
+            "user": 2296
+          }
+        },
+        "mozilla": {
+          "case": {
+            "adversarial": 60,
+            "handwritten": 89,
+            "synthetic": 424
+          },
+          "code_language": {
+            "none": 573
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 39331,
+            "documents": 573,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 238,
+            "positive": 573,
+            "positive_only": 573,
+            "secret_documents": 38
+          },
+          "families": 180,
+          "groups": 573,
+          "labels": {
+            "ADDRESS": 37,
+            "CLIENT_ID": 317,
+            "PERSON": 241,
+            "SECRET": 38
+          },
+          "language": {
+            "en": 573
+          },
+          "role": {
+            "user": 573
+          }
+        },
+        "rubench": {
+          "case": {
+            "bio_projection": 2137
+          },
+          "code_language": {
+            "none": 2137
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 319663,
+            "documents": 2137,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 2574,
+            "positive": 2137,
+            "positive_only": 2137,
+            "secret_documents": 0
+          },
+          "families": 2137,
+          "groups": 2137,
+          "labels": {
+            "ADDRESS": 330,
+            "CONTACT_EMAIL": 221,
+            "CONTACT_PHONE": 171,
+            "FINANCIAL_ID": 203,
+            "GOVERNMENT_ID": 2140,
+            "PERSON": 1264,
+            "PRIVATE_LOCATION_OR_PATH": 155
+          },
+          "language": {
+            "ru": 2137
+          },
+          "role": {
+            "user": 2137
+          }
+        },
+        "trace": {
+          "case": {
+            "multi_turn": 436
+          },
+          "code_language": {
+            "none": 436
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 811863,
+            "documents": 436,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 2595,
+            "positive": 436,
+            "positive_only": 436,
+            "secret_documents": 123
+          },
+          "families": 436,
+          "groups": 436,
+          "labels": {
+            "ADDRESS": 222,
+            "CLIENT_ID": 224,
+            "CONTACT_EMAIL": 392,
+            "CONTACT_PHONE": 218,
+            "PERSON": 748,
+            "SECRET": 210
+          },
+          "language": {
+            "en": 436
+          },
+          "role": {
+            "history": 436
+          }
+        }
+      }
+    },
+    "pool": {
+      "distinct": {
+        "code": 3476,
+        "family": 40069,
+        "group": 143544,
+        "identifier_surface": 128781,
+        "masked_template": 123185,
+        "normalized": 166461,
+        "secret_surface": 30852,
+        "structure": 3412
+      },
+      "pairs": 22917,
+      "rows": 166461,
+      "sources": {
+        "algorithms": {
+          "case": {
+            "after": 2098,
+            "before": 2116,
+            "between": 2006
+          },
+          "code_language": {
+            "go": 802,
+            "java": 1916,
+            "kotlin": 106,
+            "python": 2082,
+            "ruby": 344,
+            "rust": 512,
+            "scala": 88,
+            "typescript": 370
+          },
+          "counts": {
+            "clean": 3110,
+            "codepoints": 12046941,
+            "complete": 6220,
+            "documents": 6220,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 5096,
+            "positive": 3110,
+            "secret_documents": 3110
+          },
+          "families": 3110,
+          "groups": 3110,
+          "labels": {
+            "SECRET": 3110
+          },
+          "language": {
+            "en": 2106,
+            "mixed": 1996,
+            "ru": 2118
+          },
+          "role": {
+            "user": 6220
+          }
+        },
+        "challenge": {
+          "case": {
+            "at_end": 1620,
+            "at_start": 1620,
+            "context_only": 1620,
+            "crlf": 1620,
+            "diff": 1620,
+            "dual": 1620,
+            "format_control": 1620,
+            "fragments": 1620,
+            "frame": 1620,
+            "header": 1620,
+            "json_escape": 1620,
+            "literal": 1620,
+            "near_twin": 1620,
+            "nested": 1620,
+            "nfd": 1620,
+            "no_keyword": 1620,
+            "percent": 1620,
+            "pin": 1620,
+            "punctuation": 1620,
+            "repeated": 1620,
+            "surround": 1620,
+            "uri_query": 1620,
+            "userinfo": 1620,
+            "window": 1620
+          },
+          "code_language": {
+            "bash": 2160,
+            "c": 2160,
+            "cpp": 2160,
+            "csharp": 2160,
+            "dart": 2160,
+            "go": 2160,
+            "java": 2160,
+            "javascript": 2160,
+            "kotlin": 2160,
+            "lua": 2160,
+            "php": 2160,
+            "python": 2160,
+            "ruby": 2160,
+            "rust": 2160,
+            "scala": 2160,
+            "sql": 2160,
+            "swift": 2160,
+            "typescript": 2160
+          },
+          "counts": {
+            "clean": 9720,
+            "codepoints": 18062888,
+            "complete": 38880,
+            "documents": 38880,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 8641,
+            "positive": 29160,
+            "secret_documents": 19440
+          },
+          "families": 36,
+          "groups": 19440,
+          "labels": {
+            "ADDRESS": 5256,
+            "CLIENT_ID": 5160,
+            "CONTACT_EMAIL": 5138,
+            "CONTACT_PHONE": 5220,
+            "FINANCIAL_ID": 5060,
+            "GOVERNMENT_ID": 5044,
+            "PERSON": 5130,
+            "PRIVATE_LOCATION_OR_PATH": 5114,
+            "PRIVATE_ORG": 4960,
+            "SECRET": 23490
+          },
+          "language": {
+            "en": 12960,
+            "mixed": 12960,
+            "ru": 12960
+          },
+          "role": {
+            "history": 9538,
+            "tool": 9708,
+            "user": 19634
+          }
+        },
+        "mbpp": {
+          "case": {
+            "after": 254,
+            "before": 254,
+            "between": 226
+          },
+          "code_language": {
+            "python": 734
+          },
+          "counts": {
+            "clean": 367,
+            "codepoints": 225903,
+            "complete": 734,
+            "documents": 734,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 1101,
+            "positive": 367,
+            "secret_documents": 367
+          },
+          "families": 367,
+          "groups": 367,
+          "labels": {
+            "SECRET": 367
+          },
+          "language": {
+            "en": 734
+          },
+          "role": {
+            "user": 734
+          }
+        },
+        "mozilla": {
+          "case": {
+            "openpii": 13354,
+            "synthetic": 11429
+          },
+          "code_language": {
+            "none": 24783
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 6115422,
+            "documents": 24783,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 1153,
+            "positive": 24783,
+            "positive_only": 24783,
+            "secret_documents": 920
+          },
+          "families": 14082,
+          "groups": 24783,
+          "labels": {
+            "ADDRESS": 7351,
+            "CLIENT_ID": 15898,
+            "PERSON": 19746,
+            "SECRET": 963
+          },
+          "language": {
+            "en": 24783
+          },
+          "role": {
+            "user": 24783
+          }
+        },
+        "ru": {
+          "case": {
+            "synthetic_ru": 88578
+          },
+          "code_language": {
+            "none": 88578
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 13748613,
+            "documents": 88578,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 468,
+            "positive": 88578,
+            "positive_only": 88578,
+            "secret_documents": 15591
+          },
+          "families": 15208,
+          "groups": 88578,
+          "labels": {
+            "ADDRESS": 61433,
+            "CONTACT_EMAIL": 10432,
+            "CONTACT_PHONE": 17040,
+            "FINANCIAL_ID": 11916,
+            "GOVERNMENT_ID": 37709,
+            "PERSON": 26437,
+            "SECRET": 16759
+          },
+          "language": {
+            "ru": 88578
+          },
+          "role": {
+            "user": 88578
+          }
+        },
+        "rulog": {
+          "case": {
+            "bio_projection": 7266
+          },
+          "code_language": {
+            "none": 7266
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 954909,
+            "documents": 7266,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 2460,
+            "positive": 7266,
+            "positive_only": 7266,
+            "secret_documents": 0
+          },
+          "families": 7266,
+          "groups": 7266,
+          "labels": {
+            "ADDRESS": 3679,
+            "CONTACT_EMAIL": 1590,
+            "CONTACT_PHONE": 1941,
+            "FINANCIAL_ID": 409,
+            "GOVERNMENT_ID": 838,
+            "PERSON": 6788,
+            "PRIVATE_LOCATION_OR_PATH": 937
+          },
+          "language": {
+            "ru": 7266
+          },
+          "role": {
+            "user": 7266
+          }
+        }
+      }
+    },
+    "train": {
+      "distinct": {
+        "code": 3476,
+        "family": 20819,
+        "group": 45833,
+        "identifier_surface": 56758,
+        "masked_template": 66374,
+        "normalized": 68750,
+        "secret_surface": 26601,
+        "structure": 3412
+      },
+      "pairs": 22917,
+      "rows": 68750,
+      "sources": {
+        "algorithms": {
+          "case": {
+            "after": 2098,
+            "before": 2116,
+            "between": 2006
+          },
+          "code_language": {
+            "go": 802,
+            "java": 1916,
+            "kotlin": 106,
+            "python": 2082,
+            "ruby": 344,
+            "rust": 512,
+            "scala": 88,
+            "typescript": 370
+          },
+          "counts": {
+            "clean": 3110,
+            "codepoints": 12046941,
+            "complete": 6220,
+            "documents": 6220,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 5096,
+            "positive": 3110,
+            "secret_documents": 3110
+          },
+          "families": 3110,
+          "groups": 3110,
+          "labels": {
+            "SECRET": 3110
+          },
+          "language": {
+            "en": 2106,
+            "mixed": 1996,
+            "ru": 2118
+          },
+          "role": {
+            "user": 6220
+          }
+        },
+        "challenge": {
+          "case": {
+            "at_end": 1620,
+            "at_start": 1620,
+            "context_only": 1620,
+            "crlf": 1620,
+            "diff": 1620,
+            "dual": 1620,
+            "format_control": 1620,
+            "fragments": 1620,
+            "frame": 1620,
+            "header": 1620,
+            "json_escape": 1620,
+            "literal": 1620,
+            "near_twin": 1620,
+            "nested": 1620,
+            "nfd": 1620,
+            "no_keyword": 1620,
+            "percent": 1620,
+            "pin": 1620,
+            "punctuation": 1620,
+            "repeated": 1620,
+            "surround": 1620,
+            "uri_query": 1620,
+            "userinfo": 1620,
+            "window": 1620
+          },
+          "code_language": {
+            "bash": 2160,
+            "c": 2160,
+            "cpp": 2160,
+            "csharp": 2160,
+            "dart": 2160,
+            "go": 2160,
+            "java": 2160,
+            "javascript": 2160,
+            "kotlin": 2160,
+            "lua": 2160,
+            "php": 2160,
+            "python": 2160,
+            "ruby": 2160,
+            "rust": 2160,
+            "scala": 2160,
+            "sql": 2160,
+            "swift": 2160,
+            "typescript": 2160
+          },
+          "counts": {
+            "clean": 9720,
+            "codepoints": 18062888,
+            "complete": 38880,
+            "documents": 38880,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 8641,
+            "positive": 29160,
+            "secret_documents": 19440
+          },
+          "families": 36,
+          "groups": 19440,
+          "labels": {
+            "ADDRESS": 5256,
+            "CLIENT_ID": 5160,
+            "CONTACT_EMAIL": 5138,
+            "CONTACT_PHONE": 5220,
+            "FINANCIAL_ID": 5060,
+            "GOVERNMENT_ID": 5044,
+            "PERSON": 5130,
+            "PRIVATE_LOCATION_OR_PATH": 5114,
+            "PRIVATE_ORG": 4960,
+            "SECRET": 23490
+          },
+          "language": {
+            "en": 12960,
+            "mixed": 12960,
+            "ru": 12960
+          },
+          "role": {
+            "history": 9538,
+            "tool": 9708,
+            "user": 19634
+          }
+        },
+        "mbpp": {
+          "case": {
+            "after": 254,
+            "before": 254,
+            "between": 226
+          },
+          "code_language": {
+            "python": 734
+          },
+          "counts": {
+            "clean": 367,
+            "codepoints": 225903,
+            "complete": 734,
+            "documents": 734,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 1101,
+            "positive": 367,
+            "secret_documents": 367
+          },
+          "families": 367,
+          "groups": 367,
+          "labels": {
+            "SECRET": 367
+          },
+          "language": {
+            "en": 734
+          },
+          "role": {
+            "user": 734
+          }
+        },
+        "mozilla": {
+          "case": {
+            "openpii": 6143,
+            "synthetic": 5315
+          },
+          "code_language": {
+            "none": 11458
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 2826818,
+            "documents": 11458,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 851,
+            "positive": 11458,
+            "positive_only": 11458,
+            "secret_documents": 422
+          },
+          "families": 6953,
+          "groups": 11458,
+          "labels": {
+            "ADDRESS": 3369,
+            "CLIENT_ID": 7370,
+            "PERSON": 9128,
+            "SECRET": 442
+          },
+          "language": {
+            "en": 11458
+          },
+          "role": {
+            "user": 11458
+          }
+        },
+        "ru": {
+          "case": {
+            "synthetic_ru": 5729
+          },
+          "code_language": {
+            "none": 5729
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 886961,
+            "documents": 5729,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 468,
+            "positive": 5729,
+            "positive_only": 5729,
+            "secret_documents": 985
+          },
+          "families": 4624,
+          "groups": 5729,
+          "labels": {
+            "ADDRESS": 4016,
+            "CONTACT_EMAIL": 670,
+            "CONTACT_PHONE": 1120,
+            "FINANCIAL_ID": 773,
+            "GOVERNMENT_ID": 2407,
+            "PERSON": 1671,
+            "SECRET": 1048
+          },
+          "language": {
+            "ru": 5729
+          },
+          "role": {
+            "user": 5729
+          }
+        },
+        "rulog": {
+          "case": {
+            "bio_projection": 5729
+          },
+          "code_language": {
+            "none": 5729
+          },
+          "counts": {
+            "clean": 0,
+            "codepoints": 755858,
+            "documents": 5729,
+            "hard_negative_candidates": 0,
+            "max_codepoints": 2460,
+            "positive": 5729,
+            "positive_only": 5729,
+            "secret_documents": 0
+          },
+          "families": 5729,
+          "groups": 5729,
+          "labels": {
+            "ADDRESS": 2935,
+            "CONTACT_EMAIL": 1229,
+            "CONTACT_PHONE": 1538,
+            "FINANCIAL_ID": 317,
+            "GOVERNMENT_ID": 667,
+            "PERSON": 5403,
+            "PRIVATE_LOCATION_OR_PATH": 748
+          },
+          "language": {
+            "ru": 5729
+          },
+          "role": {
+            "user": 5729
+          }
+        }
+      }
+    }
+  },
+  "version": 1
+}

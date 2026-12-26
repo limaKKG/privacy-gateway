@@ -1,0 +1,27 @@
+{
+  "suite_id": "privacy-text-v1",
+  "corpus_sha256": "49442e4799a556c9c32635a25d414bb1d6b65208b4686c88aa407f55360a98b3",
+  "date": "2026-11-18",
+  "profile": "project",
+  "model_name": "GLiNER multi PII + правила",
+  "model_manifest_sha256": "f5aa901c000d474b1c6e8dbbcb801174745c5bcc96c8efe701003792023461d8",
+  "examples": 1000,
+  "entity_coverage": 0.9149007736293306,
+  "f1": 0.7691261475688541,
+  "extra_masked_character_rate": 0.030190204058071407,
+  "by_language": {
+    "en": {
+      "examples": 761.0,
+      "entity_coverage": 0.9061102831594635,
+      "extra_masked_character_rate": 0.03304886943836616,
+      "f1": 0.7536673652124215
+    },
+    "ru": {
+      "examples": 239.0,
+      "entity_coverage": 0.9965397923875432,
+      "extra_masked_character_rate": 0.019344126193441263,
+      "f1": 0.8973143759873617
+    }
+  },
+  "latency_p95_ms": 180.95308396732435
+}

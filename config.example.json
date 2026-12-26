@@ -1,0 +1,11 @@
+{
+  "host": "127.0.0.1",
+  "port": 8765,
+  "detector": "gliner",
+  "model_path": "models/gliner-pii",
+  "threshold": 0.5,
+  "device": "cpu",
+  "threads": 4,
+  "private_literals": [],
+  "tool_restoration": {}
+}

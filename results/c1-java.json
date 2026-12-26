@@ -1,0 +1,83 @@
+{
+  "student": {
+    "n": 2200,
+    "positive": 682,
+    "miss": 631,
+    "secret": 180,
+    "leak": 138,
+    "errors": 0,
+    "unmarked": 813155,
+    "extra": 16743,
+    "clean": 703,
+    "touched": 403,
+    "all_positive": 1497,
+    "all_miss": 1383,
+    "calls": 0,
+    "miss_rate": 0.9252199413489736,
+    "excess": 0.02059017038571982,
+    "secret_rate": 0.7666666666666667,
+    "all_rate": 0.9238476953907816,
+    "p50_ms": 1.364316,
+    "p95_ms": 6.9650355
+  },
+  "opf": {
+    "n": 2200,
+    "positive": 682,
+    "miss": 212,
+    "secret": 180,
+    "leak": 63,
+    "errors": 0,
+    "unmarked": 813155,
+    "extra": 5885,
+    "clean": 703,
+    "touched": 18,
+    "all_positive": 1497,
+    "all_miss": 628,
+    "calls": 0,
+    "miss_rate": 0.31085043988269795,
+    "excess": 0.007237242592125733,
+    "secret_rate": 0.35,
+    "all_rate": 0.4195056780227121,
+    "p50_ms": 22.0654805,
+    "p95_ms": 28.4074705
+  },
+  "contrast": {
+    "clusters": 743,
+    "wins": 0,
+    "losses": 419,
+    "positive_clusters": 264,
+    "max_cluster_positives": 93,
+    "miss": {
+      "delta_pp": 61.43695014662757,
+      "ci_pp": [
+        53.629616473450234,
+        67.03989292667099
+      ],
+      "draws": 2000
+    },
+    "excess": {
+      "delta_pp": 1.3352927793594087,
+      "ci_pp": [
+        1.11577932121624,
+        1.5996656070834263
+      ],
+      "draws": 2000
+    },
+    "secret": {
+      "delta_pp": 41.666666666666664,
+      "ci_pp": [
+        29.011889108042954,
+        52.609267734553775
+      ],
+      "draws": 2000
+    },
+    "conditions": {
+      "relative": false,
+      "interval": false,
+      "excess": false,
+      "credentials": false,
+      "valid": true
+    },
+    "passed": false
+  }
+}

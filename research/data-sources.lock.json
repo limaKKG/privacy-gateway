@@ -1,0 +1,184 @@
+{
+  "gretel_scope_policy": {
+    "out_of_scope": [
+      "date",
+      "date_of_birth",
+      "date_time",
+      "time",
+      "city",
+      "state",
+      "country",
+      "coordinate",
+      "url"
+    ],
+    "quarantine_target_labels": [
+      "health_plan_beneficiary_number"
+    ],
+    "reason": "Legacy mapping omitted CLIENT_ID; quarantine affected frozen members rather than use incomplete negative supervision."
+  },
+  "legacy_prepared": {
+    "calibration": {
+      "path": "prepared/calibration.jsonl.gz",
+      "rows": 2614,
+      "sha256": "17cc64588b52c94005d3fd06aeeb88aaf9f560391a40c734f4ca97e91d5f6132"
+    },
+    "dev": {
+      "path": "prepared/dev.jsonl.gz",
+      "rows": 11065,
+      "sha256": "1c3079e92d76708a814d06f2bfd22cf31dc866085604ba24599347657c16799e"
+    },
+    "public_eval": {
+      "path": "prepared/public_eval.jsonl.gz",
+      "rows": 8827,
+      "sha256": "0687b34a3755b1ffa1b2e8d604a708ff3f1f97fe5299e270b0fc40ed34295d6f"
+    },
+    "train": {
+      "path": "prepared/train.jsonl.gz",
+      "rows": 44194,
+      "sha256": "dcec433de055dcf337917a1feb0fd5f62d0014afe3259c6af26168318cc87a59"
+    }
+  },
+  "legacy_sources": {
+    "en": {
+      "files": [
+        {
+          "bytes": 20313313,
+          "path": "raw/en/train-00000-of-00001.parquet",
+          "sha256": "93169003eaa23d0499dbbe26794514216af22bc1bbee71b7b1e1f23edca5ce79",
+          "upstream_path": "data/train-00000-of-00001.parquet"
+        },
+        {
+          "bytes": 2031349,
+          "path": "raw/en/validation-00000-of-00001.parquet",
+          "sha256": "3de64be0dddd0dc8a6a1a1368533cc1efe8a9ec290f87feaa064e4e78a5d22b8",
+          "upstream_path": "data/validation-00000-of-00001.parquet"
+        },
+        {
+          "bytes": 2029143,
+          "path": "raw/en/test-00000-of-00001.parquet",
+          "sha256": "c89a6bffa838edb0f2fc6686bf35da4930944519ac97308b0b6e32298594b5b1",
+          "upstream_path": "data/test-00000-of-00001.parquet"
+        },
+        {
+          "bytes": 8266,
+          "path": "raw/en/README.md",
+          "sha256": "3dbe0511851d81bf8e73a3c72502a8b7ff9295d51d6b38e3b5690ab989a3d8bc",
+          "upstream_path": "README.md"
+        }
+      ],
+      "language": "en",
+      "license": "Apache-2.0",
+      "repo_id": "gretelai/gretel-pii-masking-en-v1",
+      "revision": "e06eb1499ca8d54470f085021cd8e54f9efac7fd",
+      "url": "https://huggingface.co/datasets/gretelai/gretel-pii-masking-en-v1"
+    },
+    "ru": {
+      "files": [
+        {
+          "bytes": 3197925,
+          "path": "raw/ru/synthetic_pii.jsonl",
+          "sha256": "205a6fad30babb1e4a0f58f40cd93139f6ed6929dc7d483a6d51e1b3c3323016",
+          "upstream_path": "synthetic_pii.jsonl"
+        },
+        {
+          "bytes": 3815,
+          "path": "raw/ru/README.md",
+          "sha256": "41d281be8f408b3ab845f807d9c25836df8106da4b7216273439c6d7955039ee",
+          "upstream_path": "README.md"
+        }
+      ],
+      "language": "ru",
+      "license": "MIT",
+      "repo_id": "alrosait/pii-synthetic-ru",
+      "revision": "f4ca8b47473e6130fb9ff5b84e41a2844644c9fd",
+      "url": "https://huggingface.co/datasets/alrosait/pii-synthetic-ru"
+    }
+  },
+  "local_synthetic": {
+    "family_split": "Global base-context families before label and language instantiation; four positive and two negative families reserved for dev.",
+    "human_gold": false,
+    "identity_pool": "family-specific identities within globally split base contexts",
+    "languages": [
+      "ru",
+      "en",
+      "mixed"
+    ],
+    "license": "CC0-1.0",
+    "negative_base_contexts": 12,
+    "negative_variants_multiplier": 6,
+    "per_template": 10,
+    "positive_base_contexts": 30,
+    "seed": 42,
+    "source": "local-fictional-v2",
+    "source_revision": "local-fictional-v2.1"
+  },
+  "optional_nemotron": {
+    "bytes": 156334329,
+    "label_map": {
+      "account_number": "FINANCIAL_ID",
+      "age": null,
+      "api_key": "SECRET",
+      "bank_routing_number": "FINANCIAL_ID",
+      "biometric_identifier": "CLIENT_ID",
+      "blood_type": null,
+      "certificate_license_number": "GOVERNMENT_ID",
+      "city": null,
+      "company_name": "PRIVATE_ORG",
+      "coordinate": null,
+      "country": null,
+      "county": null,
+      "credit_debit_card": "FINANCIAL_ID",
+      "customer_id": "CLIENT_ID",
+      "cvv": "SECRET",
+      "date": null,
+      "date_of_birth": null,
+      "date_time": null,
+      "device_identifier": "CLIENT_ID",
+      "education_level": null,
+      "email": "CONTACT_EMAIL",
+      "employee_id": "CLIENT_ID",
+      "employment_status": null,
+      "fax_number": "CONTACT_PHONE",
+      "first_name": "PERSON",
+      "gender": null,
+      "health_plan_beneficiary_number": "CLIENT_ID",
+      "http_cookie": "SECRET",
+      "ipv4": "PRIVATE_LOCATION_OR_PATH",
+      "ipv6": "PRIVATE_LOCATION_OR_PATH",
+      "language": null,
+      "last_name": "PERSON",
+      "license_plate": "CLIENT_ID",
+      "mac_address": "PRIVATE_LOCATION_OR_PATH",
+      "medical_record_number": "CLIENT_ID",
+      "national_id": "GOVERNMENT_ID",
+      "occupation": null,
+      "password": "SECRET",
+      "phone_number": "CONTACT_PHONE",
+      "pin": "SECRET",
+      "political_view": null,
+      "postcode": "ADDRESS",
+      "race_ethnicity": null,
+      "religious_belief": null,
+      "sexuality": null,
+      "ssn": "GOVERNMENT_ID",
+      "state": null,
+      "street_address": "ADDRESS",
+      "swift_bic": "FINANCIAL_ID",
+      "tax_id": "GOVERNMENT_ID",
+      "time": null,
+      "unique_id": "CLIENT_ID",
+      "url": null,
+      "user_name": "CLIENT_ID",
+      "vehicle_identifier": "CLIENT_ID"
+    },
+    "license": "CC-BY-4.0",
+    "null_mapping_policy": "Explicitly outside the ten-label ontology; still validate original offsets and value before excluding annotation. Any absent label quarantines the complete record.",
+    "repo_id": "nvidia/Nemotron-PII",
+    "revision": "b70ffaf5ff39e079776134c5bf4381f00a9fd1ed",
+    "rows": 100000,
+    "sha256": "9cb1a88c339ab84ddbc35ccdde4f6bb713300f5585881f9e02b8db1e0dfdbece",
+    "source_card_sha256": "18c6215fb72c66e5c9fc833130f589e407cae906760f8977409deba0f1f5af4e",
+    "url": "https://huggingface.co/datasets/nvidia/Nemotron-PII/tree/b70ffaf5ff39e079776134c5bf4381f00a9fd1ed"
+  },
+  "schema_version": 1
+}

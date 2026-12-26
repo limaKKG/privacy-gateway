@@ -1,0 +1,306 @@
+{
+  "Go": {
+    "files": {
+      "source.zip": {
+        "bytes": 674687,
+        "sha256": "33efffbf06596761b36bfdc2086f661dc27d4739e1291bd94998867924500006"
+      }
+    },
+    "license": "MIT",
+    "notice": "Go-5ba447ec5ff3d1213de65b92e726ee74c5d5cc19/LICENSE",
+    "platform": "github",
+    "purpose": "training only, paired fictional privacy perturbations on algorithm code, preserve license",
+    "repo": "TheAlgorithms/Go",
+    "revision": "5ba447ec5ff3d1213de65b92e726ee74c5d5cc19"
+  },
+  "Java": {
+    "files": {
+      "source.zip": {
+        "bytes": 2069075,
+        "sha256": "eb839e9d0b8276f6d44b1c03e3f8885bbe86a2110651d6f421aff28131bd0618"
+      }
+    },
+    "license": "MIT",
+    "notice": "Java-c7d5c35745ecc90a37bd6f1513f04550fa6dc1f5/LICENSE",
+    "platform": "github",
+    "purpose": "training only, paired fictional privacy perturbations on algorithm code, preserve license",
+    "repo": "TheAlgorithms/Java",
+    "revision": "c7d5c35745ecc90a37bd6f1513f04550fa6dc1f5"
+  },
+  "Kotlin": {
+    "files": {
+      "source.zip": {
+        "bytes": 98118,
+        "sha256": "9dc1e226842d3011ad52e8581eb25af89eeb026d490ab74d36d39345cc7d39c2"
+      }
+    },
+    "license": "MIT",
+    "notice": "Kotlin-b913c1d85c972fd1e679c5d832d6458b21be8fb0/LICENSE",
+    "platform": "github",
+    "purpose": "training only, paired fictional privacy perturbations on algorithm code, preserve license",
+    "repo": "TheAlgorithms/Kotlin",
+    "revision": "b913c1d85c972fd1e679c5d832d6458b21be8fb0"
+  },
+  "Python": {
+    "files": {
+      "source.zip": {
+        "bytes": 9234940,
+        "sha256": "9a33432a59192ba4730022fd87401563e9b14b44e86ba8b7fd03bf646a46aa59"
+      }
+    },
+    "license": "MIT",
+    "notice": "Python-9059f70e80e3be3c987b9e7c20d63f5053b0d440/LICENSE.md",
+    "platform": "github",
+    "purpose": "training only, paired fictional privacy perturbations on algorithm code, preserve license",
+    "repo": "TheAlgorithms/Python",
+    "revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440"
+  },
+  "Ruby": {
+    "files": {
+      "source.zip": {
+        "bytes": 173416,
+        "sha256": "37e8ccc097a40648bf6ca44b6e1c38ac46fbd21286f8879c040d18d1671d8669"
+      }
+    },
+    "license": "MIT",
+    "notice": "Ruby-bda11bdfd83b7958e1ca98247e5e43100ca88865/LICENSE.md",
+    "platform": "github",
+    "purpose": "training only, paired fictional privacy perturbations on algorithm code, preserve license",
+    "repo": "TheAlgorithms/Ruby",
+    "revision": "bda11bdfd83b7958e1ca98247e5e43100ca88865"
+  },
+  "Rust": {
+    "files": {
+      "source.zip": {
+        "bytes": 668260,
+        "sha256": "1499c9c2fa072eeec8fff9d6699dee68c62d736be68ee5c9079ad0caa6fdde80"
+      }
+    },
+    "license": "MIT",
+    "notice": "Rust-976f1cdcdab3fab85301c38b28c28e6c5c503e9a/LICENSE",
+    "platform": "github",
+    "purpose": "training only, paired fictional privacy perturbations on algorithm code, preserve license",
+    "repo": "TheAlgorithms/Rust",
+    "revision": "976f1cdcdab3fab85301c38b28c28e6c5c503e9a"
+  },
+  "Scala": {
+    "files": {
+      "source.zip": {
+        "bytes": 39804,
+        "sha256": "0a95ae3b0a6882b84058b61b1b246587541121446155dd2f836f3fc68096d6c5"
+      }
+    },
+    "license": "MIT",
+    "notice": "Scala-de555349d5effb87962d3116eb08c9f374065112/LICENSE",
+    "platform": "github",
+    "purpose": "training only, paired fictional privacy perturbations on algorithm code, preserve license",
+    "repo": "TheAlgorithms/Scala",
+    "revision": "de555349d5effb87962d3116eb08c9f374065112"
+  },
+  "TypeScript": {
+    "files": {
+      "source.zip": {
+        "bytes": 234398,
+        "sha256": "43be03d3c5d5e231c7028e45bf95522a7eb14fe7a23921d48ce8634dce36a498"
+      }
+    },
+    "license": "MIT",
+    "notice": "TypeScript-19b4ced86c99815f142d4a46a028f55487b8038a/LICENSE",
+    "platform": "github",
+    "purpose": "training only, paired fictional privacy perturbations on algorithm code, preserve license",
+    "repo": "TheAlgorithms/TypeScript",
+    "revision": "19b4ced86c99815f142d4a46a028f55487b8038a"
+  },
+  "cred": {
+    "files": {
+      "README.md": {
+        "bytes": 19489,
+        "sha256": "fa406e1fe0e66b717e32221f3e68de0aa15cfb8564d3d5681cbdfcbefc83464f"
+      },
+      "eval_creddata.jsonl": {
+        "bytes": 107687073,
+        "sha256": "57c6ccddbc89bca44a3996f27ff7ea9106d65ca714b5ec110efffe2d0347ac37"
+      }
+    },
+    "license": "Apache-2.0 CredData annotations, original file licenses retained",
+    "purpose": "local evaluation only on CredData-obfuscated labeled lines; per-file provenance restrictions, no redistribution",
+    "repo": "josh-hud/code-pii",
+    "revision": "80a02b906e5dcc065f2130671a663733338a39d1"
+  },
+  "mbpp": {
+    "files": {
+      "README.md": {
+        "bytes": 9058,
+        "sha256": "6377d5c76ba46b9e650daa6d5eb592e671c9b15586e39f23f50ed9bf2ac54cf6"
+      },
+      "full/train-00000-of-00001.parquet": {
+        "bytes": 87223,
+        "sha256": "09d125ca31edacb7800be8c67c45abff618faf0214ff551291817d06bdb914ae"
+      },
+      "full/validation-00000-of-00001.parquet": {
+        "bytes": 25144,
+        "sha256": "3f0ec060987432d99fe8fb409d31e6c67445b208a01741c5583517c80a10fe80"
+      }
+    },
+    "license": "CC-BY-4.0",
+    "purpose": "training and validation, crowdsourced tasks and solutions, fictional privacy perturbations only",
+    "repo": "google-research-datasets/mbpp",
+    "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c"
+  },
+  "mozilla": {
+    "files": {
+      "README.md": {
+        "bytes": 3136,
+        "sha256": "8fc3d8ed2c86e979b65c10321ce9a57d8440451ced9a54a8d5055d549f8ecbf0"
+      },
+      "data/test.parquet": {
+        "bytes": 1476952,
+        "sha256": "822d034f891695a76fec02666c6b0bce93a93e36c59550838e27a2c29da4e343"
+      },
+      "data/train.parquet": {
+        "bytes": 47927534,
+        "sha256": "4f07572a63fb3f6e44f515836d48e654a79da9ddcb40301272ffd855b2d2934b"
+      },
+      "data/validation.parquet": {
+        "bytes": 1735334,
+        "sha256": "91dfa7239d0caf79145f671083c9f9840fc50c7f2957f7e680c6402234317e3e"
+      }
+    },
+    "license": "CC-BY-4.0",
+    "purpose": "English project material and OpenPII as remapped by Mozilla. Positive-only train, development validation and project-only external test. Ai Suisse SA 2026, CC BY 4.0.",
+    "repo": "Mozilla/smart-pii-redactor-data",
+    "revision": "13c869fa4e7cdfdb97fb89953d58952240472096"
+  },
+  "pack": {
+    "files": {
+      "README.md": {
+        "bytes": 12521,
+        "sha256": "38c39ae78cf49c548a87082e0317c58681b682b3922d6edbb295abe843342632"
+      },
+      "cpp/test-00000-of-00001.parquet": {
+        "bytes": 193981,
+        "sha256": "fd2eed15063bf883952fb3b0a23a372eeaa9b9e58932a496667a0c2595145779"
+      },
+      "go/test-00000-of-00001.parquet": {
+        "bytes": 198394,
+        "sha256": "5cbb0e8152b5c9d2b595a1fa9d540c87cde7a306e9fc7f63febe24825bc20c74"
+      },
+      "java/test-00000-of-00001.parquet": {
+        "bytes": 210440,
+        "sha256": "0be942d715894e3b350149f1cde6593e95eda495aa4bd1750f09428c0b3e3e9c"
+      },
+      "js/test-00000-of-00001.parquet": {
+        "bytes": 194044,
+        "sha256": "52d6aada9ff62c22ba139aaa64431cca461fbca3cb0625521a988ffeef250855"
+      },
+      "python/test-00000-of-00001.parquet": {
+        "bytes": 191279,
+        "sha256": "ed5f15d789156e21222bfcd556c425a39042355c84ae1e8b058abd6a3d7f8075"
+      },
+      "rust/test-00000-of-00001.parquet": {
+        "bytes": 168464,
+        "sha256": "02570ed6a11d8801d26a9aae0db87cdc0fc6f4a7eb68adb3a9e37fb4f752da57"
+      }
+    },
+    "license": "MIT",
+    "purpose": "evaluation only, paired perturbations on programming tasks",
+    "repo": "bigcode/humanevalpack",
+    "revision": "9a41762f73a8cb23bb5811b73d5aab164efcf378"
+  },
+  "packru": {
+    "files": {
+      "README.md": {
+        "bytes": 7753,
+        "sha256": "fa4537bd37f6bfccfd77d6e25b5a1c63e4f18d34fe840ef3054232140f4392c4"
+      },
+      "ruhumaneval.parquet": {
+        "bytes": 279506,
+        "sha256": "92e6fb10ed8e917be08bc050244283f4cacc091a8228beb3bbb1105376ed5a3e"
+      }
+    },
+    "license": "MIT",
+    "purpose": "evaluation only, paired perturbations on translated tasks",
+    "repo": "NLPCoreTeam/humaneval_ru",
+    "revision": "c962ba63cfd40a8ae7eeedd77964cb15cc017137"
+  },
+  "ru": {
+    "files": {
+      "LICENSE": {
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "NOTICE": {
+        "bytes": 288,
+        "sha256": "c193ed2a9983f7ac23403158bb18808a83f4d0c7ede331590b1872406261d673"
+      },
+      "README.md": {
+        "bytes": 13566,
+        "sha256": "3ea184dae4075d58e8e2d3cb6ade86b7704a71a49701d6c63f4fdf1de8aa3a95"
+      },
+      "data/train.parquet": {
+        "bytes": 13923642,
+        "sha256": "c11eb34f60a2fb6dbf43fe2ba38f9af6e9d7eee0e73f8c63cdf622e882c8d16e"
+      },
+      "data/validation.parquet": {
+        "bytes": 1427033,
+        "sha256": "f0214bc318d4bd38808671f4a95a95acabea118cc846334dd29a8f753a9d8cd2"
+      }
+    },
+    "license": "Apache-2.0",
+    "purpose": "partial Russian training and validation respectively",
+    "repo": "Powpowpow23/ru-pii-ner-data",
+    "revision": "55acbec07fb04a18455111a34337cb515a7f821e"
+  },
+  "rubench": {
+    "files": {
+      "README.md": {
+        "bytes": 5823,
+        "sha256": "a346c4c012bff1cce330d15ef6271db32a8cf83696a9bd7237f180e45c23ac50"
+      },
+      "test.csv": {
+        "bytes": 3225069,
+        "sha256": "6bf544a380a3ee5bec94b946124bea3afaecce49e734679ad0f0c0e7c12977bb"
+      }
+    },
+    "license": "MIT",
+    "purpose": "evaluation only, partial Russian BIO projection",
+    "repo": "redmadrobot-rnd/pii_benchmark",
+    "revision": "f77ea831274daf980cc45c61a93c226be9d978d6"
+  },
+  "rulog": {
+    "files": {
+      "README.md": {
+        "bytes": 7280,
+        "sha256": "5b59cb770e9ce1e139948d4d4e02eab55351dc89494362739ffd2d043c1e4c0b"
+      },
+      "train.csv": {
+        "bytes": 12693690,
+        "sha256": "612586403223c0a1d8f23281b8f299e20c53287ceafeca4cb33e15937853f6c6"
+      }
+    },
+    "license": "MIT",
+    "purpose": "training only, partial Russian BIO projection",
+    "repo": "redmadrobot-rnd/pii_train",
+    "revision": "1a74b9f108bf8c4a5f06c00243ad3bc5c01d6aa5"
+  },
+  "trace": {
+    "files": {
+      "LICENSE": {
+        "bytes": 1076,
+        "sha256": "7fbf88e9c951fe53eb614a46772d0b48ada6d50b351e5e11dcb64b4dc3fb8eb2"
+      },
+      "README.md": {
+        "bytes": 3223,
+        "sha256": "3a6109411c691da9107eb785c68974afe147c1b816dfd3b0c45b371c3b866f64"
+      },
+      "data/train.parquet": {
+        "bytes": 205267,
+        "sha256": "1f37039ca2a9c7a93d7b755e1603d5192424c61e61fcbf2ce9405f26705fd670"
+      }
+    },
+    "license": "MIT",
+    "purpose": "external multi-turn positive-only evaluation only",
+    "repo": "perplexity-ai/PII-TRACE",
+    "revision": "1c3eb67bbd43e8571b4433a9d3d76271f9970eb9"
+  }
+}
