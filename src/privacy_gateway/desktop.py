@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import __version__
 from .config import Settings
-from .desktop_models import ensure_default
+from .desktop_models import bundled_default
 from .errors import GatewayError, require
 from .model_catalog import HUB_RELEASE, RELEASE_PIN
 from .selection import desktop_connection
@@ -32,7 +32,7 @@ def service_file():
     return Path.home() / "Library/LaunchAgents" / (LABEL + ".plist")
 
 
-def prepare(resources, install=False):
+def prepare(resources):
     directory = data_directory()
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     directory.chmod(0o700)
@@ -46,7 +46,7 @@ def prepare(resources, install=False):
     value.setdefault("max_body_bytes", 4_194_304)
     value.setdefault("max_text_chars", 500_000)
     if value["detector"] == "gliner":
-        value["model_path"] = str(ensure_default(directory, install))
+        value["model_path"] = str(bundled_default(resources))
     value["runtime_dir"] = str(directory / "secure")
     atomic_write(path, (json.dumps(value, indent=2) + "\n").encode())
     return path
@@ -66,7 +66,7 @@ def agent(label, directory, config=None):
         "WorkingDirectory": str(directory),
         "EnvironmentVariables": {
             "LOCAL_PRIVACY_VERSION": __version__,
-            "LOCAL_PRIVACY_MODEL_STORAGE": "external-v1",
+            "LOCAL_PRIVACY_MODEL_STORAGE": "bundled-v1" if config is not None else "external-v1",
             "HF_HUB_OFFLINE": "1",
             "TRANSFORMERS_OFFLINE": "1",
             "TOKENIZERS_PARALLELISM": "false",
@@ -181,8 +181,8 @@ def panel_url(settings):
         return None
 
 
-def wait_for_panel(settings):
-    deadline = time.monotonic() + 100
+def wait_for_panel(settings, timeout=100):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if url := panel_url(settings):
             return url
@@ -203,11 +203,11 @@ def existing_panel():
     return panel_url(settings)
 
 
-def start(resources, install=False):
+def start(resources):
     if url := existing_panel():
         return url
-    config = prepare(resources, install)
-    return wait_for_panel(register(config))
+    config = prepare(resources)
+    return wait_for_panel(register(config), timeout=15)
 
 
 def source(action):
@@ -245,7 +245,6 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--resources", type=Path)
     mode.add_argument("--source", choices=("start", "status", "stop", "restart"))
-    parser.add_argument("--install-model", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     try:
@@ -256,7 +255,7 @@ def main():
             url = existing_panel()
             require(url, "service_unavailable", 503)
         else:
-            url = start(args.resources.resolve(), args.install_model)
+            url = start(args.resources.resolve())
         print(json.dumps({"url": url}))
     except GatewayError as exc:
         if args.source:

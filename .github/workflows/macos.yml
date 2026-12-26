@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     outputs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
@@ -55,17 +55,82 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               print(f"tag={tag}", file=output)
           PY
+      - name: Prepare the pinned public GLiNER model
+        env:
+          HF_HOME: ${{ runner.temp }}/hf-public
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+          HF_HUB_DOWNLOAD_TIMEOUT: "120"
+        run: |
+          .venv/bin/python -B - <<'PY'
+          import os
+          from pathlib import Path
+          from privacy_gateway.assets import download_model, verify_stock_model
+
+          model = Path(os.environ["RUNNER_TEMP"]) / "public-model/gliner-pii"
+          download_model(model)
+          manifest = verify_stock_model(model)
+          print(manifest["repo_id"], manifest["revision"], manifest["files"]["model.safetensors"])
+          PY
       - name: Build, sign and archive the app
         env:
           ARCHIVE: Local-Privacy-${{ steps.version.outputs.tag }}-macOS-arm64.zip
+          HF_HOME: ${{ runner.temp }}/hf-build
           HF_HUB_OFFLINE: "1"
           TRANSFORMERS_OFFLINE: "1"
         run: |
-          .venv/bin/python -B packaging/macos/build.py --output "$RUNNER_TEMP/package"
+          .venv/bin/python -B packaging/macos/build.py --output "$RUNNER_TEMP/package" \
+            --default-model "$RUNNER_TEMP/public-model/gliner-pii"
           cd "$RUNNER_TEMP/package"
           ditto -c -k --sequesterRsrc --keepParent "Local Privacy.app" "$ARCHIVE"
+          test "$(stat -f %z "$ARCHIVE")" -lt 2147483648
           unzip -tq "$ARCHIVE"
           shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"
+      - name: Check the signed archive and start the detector offline
+        env:
+          ARCHIVE: Local-Privacy-${{ steps.version.outputs.tag }}-macOS-arm64.zip
+          HF_HOME: ${{ runner.temp }}/offline-home/hf
+          LPG_DATA_DIR: ${{ runner.temp }}/offline-home/data
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+        run: |
+          ditto -x -k "$RUNNER_TEMP/package/$ARCHIVE" "$RUNNER_TEMP/unpacked"
+          app="$RUNNER_TEMP/unpacked/Local Privacy.app"
+          resources="$app/Contents/Resources"
+          codesign --verify --deep --strict "$app"
+          for name in Apache-2.0.txt MIT.txt NOTICE.txt; do
+            cmp "packaging/macos/licenses/$name" "$resources/licenses/$name"
+          done
+          export HOME="$RUNNER_TEMP/offline-home"
+          mkdir "$HOME"
+          "$resources/runtime/bin/python3.12" -I -B -c '
+          import json
+          import sys
+          from pathlib import Path
+          from privacy_gateway.assets import sha256, verify_stock_model
+          from privacy_gateway.config import Settings
+          from privacy_gateway.desktop import prepare
+          from privacy_gateway.worker import DetectorWorker
+
+          resources = Path(sys.argv[1]).resolve()
+          model = resources / "models/gliner-pii"
+          manifest = verify_stock_model(model, bundled=True, metadata_only=True)
+          build = json.loads((resources / "BUILD.json").read_text())
+          if sha256(model / "manifest.json") != build["default_model_manifest_sha256"]:
+              raise SystemExit("Unexpected model manifest")
+          if set(resources.parents[1].rglob("*.safetensors")) != {model / "model.safetensors"}:
+              raise SystemExit("Expected only the default weights")
+          settings = Settings.from_file(prepare(resources))
+          if settings.detector != "gliner" or Path(settings.model_path) != model:
+              raise SystemExit("Fresh install did not select bundled GLiNER")
+          worker = DetectorWorker(settings)
+          try:
+              if worker.parameters != manifest["parameters"] or not worker.detect("test@example.org", "contacts"):
+                  raise SystemExit("Offline detection failed")
+          finally:
+              worker.stop()
+          ' "$resources"
+          codesign --verify --deep --strict "$app"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Local-Privacy-${{ steps.version.outputs.tag }}-macOS-arm64
@@ -120,5 +185,7 @@ jobs:
 
           У приложения локальная подпись ad hoc. Нотаризацию Apple оно не проходило, поэтому macOS может заблокировать первый запуск.
 
-          Веса GLiNER в архив не входят. Для установки модели запустите её загрузку в приложении. Потребуется подключение к интернету.
+          В архив входит стандартная модель GLiNER. Для первого запуска и проверки текста на Mac интернет не требуется. Для запросов к облачным сервисам нужна сеть.
+
+          Дополнительные модели устанавливаются отдельно. Лицензии GLiNER и энкодера находятся в Local Privacy.app/Contents/Resources/licenses.
           NOTES

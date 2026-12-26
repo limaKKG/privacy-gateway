@@ -4,7 +4,7 @@ import json
 import re
 import secrets
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
 
@@ -133,7 +133,14 @@ def load_admin_token(runtime):
 
 
 def create_app(
-    settings=None, engine=None, transport=None, admin_token=None, state=None, integration_home=None
+    settings=None,
+    engine=None,
+    transport=None,
+    admin_token=None,
+    state=None,
+    integration_home=None,
+    *,
+    background_model=False,
 ):
     settings = settings or Settings()
     store = SessionStore(settings)
@@ -158,24 +165,29 @@ def create_app(
         saved_model = state.get("preferences", "model")
         if saved_model and engine is None:
             saved_path = Path(saved_model["path"])
-            legacy = saved_path.parts[-5:] == (
-                "Local Privacy.app", "Contents", "Resources", "models", "gliner-pii"
-            )
-            if not (legacy and not saved_path.exists() and Path(settings.model_path).is_dir()):
+            configured = Path(settings.model_path)
+            bundle = "*.app/Contents/Resources/models/gliner-pii"
+            if background_model and configured.match(bundle):
+                previous = Path(settings.runtime_dir).parent / "models/gliner-pii"
+                use_configured = saved_path == previous or saved_path.match(bundle)
+            else:
+                use_configured = (
+                    saved_path.match("Local Privacy.app/Contents/Resources/models/gliner-pii")
+                    and not saved_path.exists()
+                    and configured.is_dir()
+                )
+            if not use_configured:
                 settings.model_path = saved_model["path"]
             settings.threshold = saved_model["threshold"]
         settings.private_literals = state.get(
             "preferences", "private_literals", settings.private_literals
         )
         app.state.models = ModelManager(app.state, settings)
-        if engine is None:
-            app.state.engine = (
-                app.state.models.restore(saved_model)
-                if settings.detector == "gliner"
-                else DetectionEngine(None, settings.private_literals)
-            )
-        else:
-            app.state.engine = engine
+        app.state.engine = engine
+        if engine is None and settings.detector != "gliner":
+            app.state.engine = DetectionEngine(None, settings.private_literals)
+        elif engine is None and not background_model:
+            await app.state.models.restore(saved_model)
 
         async def cleanup():
             while True:
@@ -195,6 +207,8 @@ def create_app(
         ) as client:
             app.state.client = client
             try:
+                if app.state.engine is None:
+                    app.state.models.start(saved_model)
                 yield
             finally:
                 cleanup_task.cancel()
@@ -269,6 +283,14 @@ def create_app(
             401,
         )
 
+    def complete_onboarding():
+        if state.get("preferences", "onboarding_complete") is not True:
+            state.set("preferences", "onboarding_complete", True)
+
+    def remember_connection():
+        with suppress(OSError, GatewayError):
+            complete_onboarding()
+
     async def read_bytes(request, limit):
         require(not request.headers.get("content-encoding"), "compressed_body_unsupported", 415)
         raw = bytearray()
@@ -299,7 +321,7 @@ def create_app(
     @app.get("/health")
     async def health(request: Request):
         value = {
-            "status": "maintenance" if app.state.maintenance else "ready",
+            "status": "maintenance" if app.state.maintenance else app.state.models.model_state,
             "version": __version__,
         }
         nonce = request.headers.get("x-privacy-challenge")
@@ -341,18 +363,36 @@ def create_app(
             "coverage": "model_text_and_local_attachment_text",
             "recent": app.state.recent[-20:],
             "connections": connections,
+            "onboarding_complete": bool(connections)
+            or state.get("preferences", "onboarding_complete") is True,
             "key_storage": state.backend,
             "maintenance": app.state.maintenance,
             "uptime_seconds": int(time.monotonic() - app.state.started_at),
             "base_url": settings.base_url,
-            "model_state": "ready" if getattr(app.state.engine, "ready", True) else "unavailable",
+            "model_state": app.state.models.model_state,
+            "startup_error": app.state.models.startup_error,
             "private_literals_count": len(settings.private_literals),
         }
+
+    @app.put("/api/onboarding")
+    async def finish_onboarding(request: Request):
+        admin(request)
+        shape(await body(request), set())
+        complete_onboarding()
+        return {"onboarding_complete": True}
 
     @app.get("/api/models")
     async def model_list(request: Request):
         admin(request)
         return app.state.models.snapshot()
+
+    @app.post("/api/models/retry")
+    async def retry_model(request: Request):
+        admin(request)
+        shape(await body(request), set())
+        require(app.state.models.startup_error, "model_busy", 409)
+        app.state.models.start(state.get("preferences", "model"))
+        return {"model_state": "loading"}
 
     @app.post("/api/models/{model_id}/{action}")
     async def model_action(model_id: str, action: str, request: Request):
@@ -392,6 +432,7 @@ def create_app(
     @app.post("/api/providers/{provider}/check")
     async def provider_check(provider: str, request: Request):
         admin(request)
+        app.state.models.require_ready()
         require(provider in UPSTREAMS, "invalid_provider")
         key = provider_key(provider)
         require(bool(key), "provider_not_configured", 503)
@@ -433,6 +474,7 @@ def create_app(
         value = await body(request)
         shape(value, {"name", "client", "provider", "model", "profile", "auth_mode"})
         record = app.state.connections.create(value)
+        remember_connection()
         return {k: v for k, v in record.items() if k != "token"}
 
     @app.get("/api/connections/{identity}/credentials")
@@ -485,6 +527,7 @@ def create_app(
     @app.post("/api/connections/{identity}/launch")
     async def launch_client(identity: str, request: Request):
         admin(request)
+        app.state.models.require_ready()
         record = app.state.connections.get(identity)
         value = await body(request) if request.headers.get("content-type") else {}
         shape(value, {"desktop"})
@@ -573,6 +616,7 @@ def create_app(
     @app.post("/api/connections/{identity}/route-check")
     async def start_route_check(identity: str, request: Request):
         admin(request)
+        app.state.models.require_ready()
         app.state.connections.get(identity)
         check = route_check.RouteCheck.new()
         app.state.connections.route_checks[identity] = check
@@ -581,6 +625,8 @@ def create_app(
     @app.delete("/api/connections/{identity}")
     async def connection_delete(identity: str, request: Request):
         admin(request)
+        app.state.connections.get(identity)
+        remember_connection()
         app.state.connections.delete(identity)
         uploads.clear(identity)
         return {"deleted": True}
@@ -666,6 +712,7 @@ def create_app(
             "invalid_private_literals",
         )
         app.state.models.idle()
+        app.state.models.require_started()
         require(app.state.inflight == 0, "gateway_busy", 409)
         literals = list(dict.fromkeys(values))
         if isinstance(app.state.engine, DetectorWorker):
@@ -787,6 +834,7 @@ def create_app(
         return {"deleted": True}
 
     async def analyze_text(value, vault, *, nearby=True):
+        app.state.models.require_started()
         profile = value.get("profile", "contacts")
         require(isinstance(profile, str) and profile in {"contacts", "project"}, "invalid_profile")
         require(not app.state.maintenance, "gateway_busy", 409)
@@ -907,6 +955,7 @@ def create_app(
     @app.post("/api/desktop-drafts/{identity}/open")
     async def draft_open(identity: str, request: Request):
         admin(request)
+        app.state.models.require_ready()
         value = await body(request)
         shape(value, {"target", "revision", "address_token"}, {"target", "revision"})
         draft = drafts.get(identity)
@@ -1014,6 +1063,7 @@ def create_app(
     @app.post("/subscription/codex/files")
     @app.post("/subscription/claude/v1/files")
     async def upload_file(request: Request):
+        app.state.models.require_ready()
         require(not app.state.maintenance, "gateway_maintenance", 503)
         owner, scope, record = file_access(request)
         content_type = request.headers.get("content-type", "")
@@ -1054,6 +1104,7 @@ def create_app(
         return {"id": identity, "type": "file_deleted"}
 
     async def proxy(request, provider, path, count_tokens=False, subscription=False):
+        app.state.models.require_started()
         require(not app.state.maintenance, "gateway_maintenance", 503)
         token, record, _, native_headers = access(request, provider, subscription)
         require(
@@ -1237,6 +1288,7 @@ def create_app(
                     headers["anthropic-beta"] = betas
             remaining = settings.request_timeout - (time.monotonic() - start)
             require(remaining > 0, "request_timeout", 504)
+            app.state.models.require_ready()
             try:
                 async with asyncio.timeout(remaining):
                     response = await app.state.client.send(
@@ -1369,6 +1421,7 @@ def create_app(
 
     @app.get("/subscription/codex/models")
     async def codex_subscription_models(request: Request):
+        app.state.models.require_ready()
         record = app.state.connections.authenticate(
             request.headers.get("x-privacy-token", ""), "openai"
         )

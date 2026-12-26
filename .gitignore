@@ -21,6 +21,10 @@
 !/packaging/macos/
 !/packaging/macos/*.swift
 !/packaging/macos/build.py
+!/packaging/macos/licenses/
+!/packaging/macos/licenses/Apache-2.0.txt
+!/packaging/macos/licenses/MIT.txt
+!/packaging/macos/licenses/NOTICE.txt
 
 # Only finalized, aggregated metrics belong here.
 !/results/

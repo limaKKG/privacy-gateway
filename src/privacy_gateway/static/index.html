@@ -44,7 +44,7 @@
   <symbol id="i-flash" viewBox="0 0 24 24"><path d="M13.5 2 4 13h7l-.5 9L20 10.5h-7Z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
 </svg>
-<aside class="sidebar">
+<aside class="sidebar" inert>
   <button class="brand" data-page="overview"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>Local Privacy</button>
   <nav aria-label="Основная навигация">
     <button class="nav active" data-page="overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Обзор</button>
@@ -60,18 +60,26 @@
   <div id="locked" class="empty hidden"><h1>Откройте Local Privacy</h1><p>Запустите приложение из папки «Программы».</p></div>
   <div id="loading" class="empty" role="status"><p>Подключаемся к Local Privacy…</p></div>
   <div id="content" class="hidden">
+    <div id="model-notice" class="model-notice" role="status" hidden>
+      <span id="model-message"></span>
+      <button type="button" class="button" id="retry-startup" hidden>Повторить</button>
+    </div>
     <div class="address-notice hidden" id="address-notice" role="status"><span>Приложение запрашивает точный адрес</span><button type="button" class="button" id="review-address">Посмотреть запрос</button></div>
     <section id="page-overview" class="page">
       <div class="page-title">
         <h1>Обзор</h1>
         <button class="button primary" id="add-connection"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Подключить</button>
       </div>
-      <article class="intro" id="intro">
+      <article class="intro" id="intro" hidden>
         <div>
+          <div class="intro-model"><svg class="icon" aria-hidden="true"><use href="#i-model"/></svg><span id="intro-model"></span></div>
           <h2>Подключите приложение</h2>
-          <p>Local Privacy скроет найденные личные данные на Mac до отправки в облако.</p>
-          <button class="button primary" id="first-connection"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Подключить</button>
-          <button class="text-button" id="open-providers">Ключи API</button>
+          <p>Local Privacy скроет найденные личные данные на Mac перед отправкой запроса в облако.</p>
+          <div class="intro-actions">
+            <button class="button primary" id="first-connection"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Подключить</button>
+            <button class="button" id="skip-onboarding">Пропустить</button>
+          </div>
+          <small>Подключить позже можно в разделе «Подключения».</small>
         </div>
         <figure class="example" aria-label="Пример замены электронной почты">
           <div class="message">
@@ -84,6 +92,11 @@
           </div>
         </figure>
       </article>
+      <div class="card empty-overview" id="overview-empty" hidden>
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></span>
+        <div class="row-copy"><h2>Нет подключений</h2><small>Для Codex и Claude Code достаточно подписки.</small></div>
+        <button class="text-button" id="open-providers">Ключи API<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
       <div id="overview-connected" hidden>
         <div class="section-heading"><h2>Подключения</h2><button class="text-button" data-page="connections">Управлять<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button></div>
         <div class="card rows" id="overview-list"></div>
@@ -137,7 +150,7 @@
           <textarea id="draft-source" rows="6" autocomplete="off" spellcheck="false" autocorrect="off"></textarea>
           <label for="draft-profile">Что скрывать</label>
           <select id="draft-profile"><option value="contacts">Личные данные и секреты</option><option value="project">Также организации и пути</option></select>
-          <div class="draft-actions"><button type="button" id="draft-prepare" class="button primary" disabled>Проверить текст</button></div>
+          <fieldset class="draft-actions requires-model"><button type="button" id="draft-prepare" class="button primary" disabled>Проверить текст</button></fieldset>
         </article>
         <div id="draft-reviewed" class="hidden">
           <article class="card draft-card">
@@ -149,7 +162,13 @@
             <p class="draft-note">Проверьте замены и выделите пропуски. Файлы и текст, добавленные в Claude, отправляются напрямую.</p>
             <label for="draft-target">Открыть новый черновик в</label>
             <select id="draft-target"><option value="chat">Chat</option><option value="code">Code</option><option value="cowork">Cowork</option></select>
-            <div class="draft-actions"><button type="button" id="draft-open" class="button primary">Открыть в Claude Desktop</button><button type="button" id="draft-address" class="button hidden">Открыть с точным адресом…</button><button type="button" id="draft-copy" class="button">Скопировать текст для Claude</button></div>
+            <div class="draft-actions">
+              <fieldset class="requires-model">
+                <button type="button" id="draft-open" class="button primary">Открыть в Claude Desktop</button>
+                <button type="button" id="draft-address" class="button hidden">Открыть с точным адресом…</button>
+              </fieldset>
+              <button type="button" id="draft-copy" class="button">Скопировать текст для Claude</button>
+            </div>
             <p id="draft-link-note" class="draft-note"></p>
           </article>
           <article class="card draft-card">
@@ -204,7 +223,7 @@
           <h2>Личный словарь</h2>
           <label for="private-literals">Всегда скрывать</label>
           <textarea id="private-literals" rows="4" spellcheck="false" placeholder="По одному значению в строке"></textarea>
-          <button class="button primary" id="save-privacy">Сохранить словарь</button>
+          <button class="button primary requires-model" id="save-privacy">Сохранить словарь</button>
         </article>
       </div>
       <article class="card policy-note" id="background-card">
@@ -229,7 +248,7 @@
     </section>
     <section id="page-quality" class="page hidden">
       <div class="page-title">
-        <div><h1>Модели</h1><p class="lead">Выберите, как проверять текст на этом Mac.</p></div>
+        <div><h1>Модели</h1><p class="lead" id="models-lead">Выберите модель для проверки текста на этом Mac.</p></div>
         <button class="button" id="reload-models"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Обновить</button>
       </div>
       <div id="catalog-note" role="status"></div>
@@ -251,7 +270,7 @@
       <details class="card advanced" id="advanced-model">
         <summary>Для специалистов</summary>
         <p id="model-details"></p>
-        <div id="detector-choice" class="advanced-section hidden">
+        <fieldset id="detector-choice" class="advanced-section hidden">
           <label for="detector-mode">Режим распознавания</label>
           <select id="detector-mode">
             <option value="standard">GLiNER и правила</option>
@@ -264,15 +283,15 @@
             <p>Дополнительная проверка может скрыть больше текста и занять больше времени.</p>
           </div>
           <button id="apply-detector" class="button primary">Применить режим</button>
-        </div>
-        <div class="advanced-section">
+        </fieldset>
+        <fieldset class="advanced-section" id="custom-model">
           <h3>Своя модель GLiNER</h3>
           <label for="model-path">Путь к папке модели с manifest.json</label>
           <input id="model-path" autocomplete="off">
           <label for="model-threshold">Порог распознавания</label>
           <input id="model-threshold" type="number" min="0.01" max="0.99" step="0.01" value="0.5">
           <button class="button" id="replace-model">Проверить и заменить</button>
-        </div>
+        </fieldset>
       </details>
     </section>
   </div>

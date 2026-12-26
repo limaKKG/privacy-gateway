@@ -64,8 +64,9 @@ def main():
 
         print("Local Privacy Gateway: " + settings.base_url)
         print("Open the panel with: privacy-gateway ui")
+        desktop = bool(os.getenv("LOCAL_PRIVACY_VERSION")) and not os.getenv("LOCAL_PRIVACY_SOURCE")
         uvicorn.run(
-            create_app(settings),
+            create_app(settings, background_model=desktop and settings.detector == "gliner"),
             host=settings.host,
             port=settings.port,
             access_log=False,

@@ -1,0 +1,14 @@
+Local Privacy — bundled language model
+
+GLiNER multi PII v1 by Urchade Zaratiana and contributors
+https://huggingface.co/urchade/gliner_multi_pii-v1/tree/1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d
+Apache License 2.0, see Apache-2.0.txt.
+
+The original checkpoint has been converted from PyTorch to SafeTensors for
+offline inference. The configuration has been adapted to load the tokenizer
+and encoder configuration locally. The model was not fine-tuned for this
+release. The original model card is in models/gliner-pii/UPSTREAM_MODEL_CARD.md.
+
+mDeBERTa V3 base configuration and tokenizer
+https://huggingface.co/microsoft/mdeberta-v3-base/tree/a0484667b22365f84929a935b5e50a51f71f159d
+Copyright (c) Microsoft Corporation. MIT License, see MIT.txt.

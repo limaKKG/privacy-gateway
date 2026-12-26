@@ -44,6 +44,8 @@ const errors = {
   active_model: "Чтобы удалить эту модель, сначала включите другую.",
   model_busy: "Дождитесь завершения операции с моделью.",
   model_unavailable: "Эта модель сейчас недоступна.",
+  detector_loading: "Дождитесь запуска модели и повторите попытку.",
+  detector_unavailable: "Проверка недоступна. Повторите запуск модели.",
   invalid_threshold: "Укажите порог распознавания от 0,01 до 0,99.",
   invalid_model_path: "Укажите полный путь к каталогу модели.",
   detector_start_failed: "Модель не загрузилась. Проверьте формат и целостность файлов.",
@@ -83,7 +85,9 @@ let snapshot = null;
 let inventory = {};
 let inventoryRequest;
 let toastTimer;
-let refreshing = false;
+let statusRequest = 0;
+let statusTimer;
+let serviceState;
 let currentPage = "overview";
 let catalog = null;
 let catalogTimer;
@@ -125,8 +129,15 @@ function button(label, action, className = "button") {
         await result;
       }
     } catch (error) { notify(error.message, true); }
-    finally { target.disabled = false; }
+    finally { target.disabled = target.classList.contains("requires-model") && serviceState !== "ready"; }
   }}, label);
+}
+
+function modelButton(...args) {
+  const control = button(...args);
+  control.classList.add("requires-model");
+  control.disabled = serviceState !== "ready";
+  return control;
 }
 
 function notify(message, error = false) {
@@ -143,13 +154,21 @@ function notify(message, error = false) {
 }
 
 async function api(path, method = "GET", body) {
-  const response = await fetch(path, {method, headers: {"x-gateway-token": token, ...(body === undefined ? {} : {"content-type": "application/json"})}, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store"});
+  const bounded = ["/api/status", "/api/models", "/api/integrations", "/api/models/retry", "/api/onboarding"].includes(path);
+  const response = await fetch(path, {
+    method, headers: {"x-gateway-token": token, ...(body === undefined ? {} : {"content-type": "application/json"})},
+    body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store",
+    signal: bounded ? AbortSignal.timeout(8000) : undefined,
+  });
   const data = await response.json();
   if (!response.ok) {
     const code = data.error?.code || "request_failed";
     if (response.status === 401) {
+      closeModal();
+      document.querySelector(".sidebar").inert = true;
       $("locked").classList.remove("hidden");
       $("content").classList.add("hidden");
+      $("loading").classList.add("hidden");
     }
     throw Object.assign(new Error(errors[code] || "Не удалось выполнить действие. Повторите попытку."), {code});
   }
@@ -256,20 +275,49 @@ function stateBadge(c) {
   return el("span", {class: "pill" + (attention ? " warn" : "")}, state);
 }
 
+function modelChangesBlocked() {
+  return ["offline", "loading", "maintenance"].includes(serviceState);
+}
+
+function renderService(state) {
+  const ready = state === "ready";
+  if (state !== serviceState) {
+    serviceState = state;
+    document.querySelectorAll(".requires-model").forEach(control => control.disabled = !ready);
+  }
+  const failed = state === "unavailable" && snapshot.startup_error;
+  const [caption, message] = {
+    ready: ["Сервис работает", ""],
+    loading: ["Запуск модели…", "Запускаем модель на этом Mac. Проверка текста пока недоступна."],
+    maintenance: ["Обновление модели", "Обновляем модель. Проверка текста временно приостановлена."],
+    unavailable: ["Проверка недоступна", failed ? "Модель не запустилась. Проверка текста недоступна." :
+      "Проверка недоступна. Включите модель заново в разделе «Модели»."],
+    offline: ["Нет связи с сервисом", "Нет связи с Local Privacy. Проверьте, что приложение запущено на этом Mac."],
+  }[state];
+  const error = state === "unavailable" || state === "offline";
+  $("service-dot").className = "status-dot" + (ready ? " ready" : error ? " error" : "");
+  if ($("service-caption").textContent !== caption) $("service-caption").textContent = caption;
+  $("model-notice").hidden = ready;
+  $("model-notice").classList.toggle("error", error);
+  if ($("model-message").textContent !== message) $("model-message").textContent = message;
+  $("retry-startup").hidden = !(failed || state === "offline");
+  $("detector-choice").disabled = $("custom-model").disabled = modelChangesBlocked();
+  renderModelName();
+  if (catalog) renderCatalog();
+}
+
 function render() {
   const data = snapshot;
   const connected = data.connections.length > 0;
+  const welcome = !connected && !data.onboarding_complete;
   $("address-notice").classList.toggle("hidden", !data.address_requests);
   $("connection-count").hidden = !connected;
   $("connection-count").textContent = data.connections.length;
-  const unavailable = data.model_state !== "ready";
-  $("service-dot").className = "status-dot" + (unavailable ? " error" : data.maintenance ? "" : " ready");
-  const caption = unavailable ? "Проверка недоступна" : data.maintenance ? "Обновление модели" : "Сервис работает";
-  if ($("service-caption").textContent !== caption) $("service-caption").textContent = caption;
-  $("intro").hidden = connected;
+  $("intro").hidden = !welcome;
+  $("overview-empty").hidden = connected || welcome;
   $("intro-drafts").hidden = connected;
   $("overview-connected").hidden = !connected;
-  $("add-connection").hidden = !connected;
+  $("add-connection").hidden = welcome;
   $("new-connection").hidden = !connected;
   $("activity-section").hidden = !(connected || data.recent.length || data.inflight);
   $("active-requests").textContent = data.inflight ? "В обработке · " + data.inflight : "";
@@ -300,8 +348,6 @@ function render() {
       [el("div", {class: "card wide-empty"}, empty("Подключите приложение", "Для Codex и Claude Code достаточно подписки."),
         button([icon("add"), "Подключить"], connectionModal, "button primary"))]));
   }
-  renderModelName();
-  if (catalog) renderCatalog();
   $("model-details").textContent = [data.device?.toUpperCase(), data.model ? "Порог GLiNER " + data.threshold : null].filter(Boolean).join(" · ");
   const choice = $("detector-choice");
   choice.classList.toggle("hidden", !data.model);
@@ -332,14 +378,18 @@ function modelBusy(job) {
 }
 
 function renderModelName() {
-  const active = catalog?.models.find(model => model.active);
   if (!snapshot) return;
-  const fallback = snapshot.detector !== "gliner" ? "Только правила" :
+  const active = catalog?.models.find(model => model.id === snapshot.active_model_id);
+  const rules = snapshot.detector === "rules" || snapshot.active_model_id === "rules";
+  const fallback = rules ? "Только правила" :
     !snapshot.active_model_id || snapshot.active_model_id === "gliner" ? "Стандартная" : "Уточняем модель…";
   const name = snapshot.mmbert_path ? "Своя настройка" : active?.name || fallback;
-  const state = snapshot.maintenance ? "Обновление…" : snapshot.model_state !== "ready" ? "Проверка недоступна" :
+  const state = serviceState !== "ready" ? $("service-caption").textContent :
     active?.experimental || snapshot.mmbert_path ? "Эксперимент" : "";
   const description = [name, state].filter(Boolean).join(" · ");
+  $("intro-model").textContent = rules ? "Только правила" : "Стандартная модель уже установлена";
+  $("models-lead").textContent = rules ? "Выберите модель для проверки текста на этом Mac." :
+    "Стандартная модель установлена. Остальные можно добавить по желанию.";
   $("overview-model-name").textContent = description;
   $("privacy-model-name").textContent = description;
 }
@@ -362,7 +412,7 @@ function modelAction(model, action, label, glyph, style = "button") {
   control.dataset.modelAction = action;
   control.setAttribute("aria-label", (label || "Удалить") + " " + model.name);
   if (!label) control.title = control.getAttribute("aria-label");
-  control.disabled = !!pendingModel || (modelBusy(catalog.job) && action !== "cancel");
+  control.disabled = modelChangesBlocked() || !!pendingModel || (modelBusy(catalog.job) && action !== "cancel");
   return control;
 }
 
@@ -373,7 +423,11 @@ function modelControls(model, job) {
   if (job?.state === "cancelling") return el("span", {class: "muted"}, "Отменяем…");
   if (job?.state === "activating") return el("span", {class: "muted"}, "Включаем…");
   if (catalog.active_id === "rules") return el("span", {class: "unavailable"}, "Отключена");
-  if (model.active && snapshot?.model_state === "unavailable") return modelAction(model, "activate", "Повторить", "refresh");
+  if (model.active && serviceState !== "ready") {
+    if (serviceState === "unavailable" && !snapshot.startup_error) return modelAction(model, "activate", "Повторить", "refresh");
+    const status = {loading: "Запуск…", maintenance: "Обновление…", offline: "Нет связи", unavailable: "Недоступна"};
+    return el("span", {class: "unavailable"}, status[serviceState]);
+  }
   if (model.active) return el("span", {class: "current-model"}, icon("check"), "Активна");
   const retry = job?.state === "failed" || job?.state === "cancelled";
   if (model.incomplete) return modelAction(model, "remove", "Удалить неполный пакет", "trash", "button danger");
@@ -394,7 +448,7 @@ function canChooseDownload(model) {
 function modelInfo(model) {
   const info = [model.description, [model.technical_name, formatSize(model.size_bytes)].filter(Boolean).join(" · ")];
   if (catalog.active_id === "rules") info.push("Сейчас действуют только правила. Модели отключены.");
-  else if (model.active && snapshot?.model_state === "unavailable") info.push("Проверка сейчас недоступна. Попробуйте загрузить модель заново.");
+  else if (model.active && serviceState !== "ready") info.push($("model-message").textContent);
   else if (model.active) info.push("Сейчас проверяет ваши запросы.");
   else if (model.installed) info.push("Модель установлена. Выберите «Включить», чтобы использовать её.");
   else if (model.incomplete) info.push("Удалите неполный пакет и повторите установку.");
@@ -410,7 +464,7 @@ function modelInfo(model) {
       () => changeModel(model, "install", {source: "remote"}), "button accent");
     download.id = "hub-download";
     download.dataset.model = model.id;
-    download.disabled = !!pendingModel || modelBusy(catalog.job);
+    download.disabled = modelChangesBlocked() || !!pendingModel || modelBusy(catalog.job);
     footer.append(download);
   }
   modal(model.name, ...info.filter(Boolean).map(text => el("p", {}, text)),
@@ -451,7 +505,7 @@ function modelRow(model, columns) {
       el("p", {}, model.description),
       warning ? el("p", {class: "model-warning"}, warning) : null,
       meta.length ? el("span", {class: "model-meta"}, meta.join(" · ")) : null));
-  return el("tr", {class: "model-row" + (model.active ? " active-model" : ""), "data-model-id": model.id},
+  return el("tr", {class: "model-row" + (model.active && serviceState === "ready" ? " active-model" : ""), "data-model-id": model.id},
     el("th", {scope: "row"}, summary),
     columns.map(column => modelMetric(model, column)),
     el("td", {class: "model-control"}, el("div", {class: "model-actions"}, modelControls(model, job))));
@@ -496,12 +550,12 @@ function renderCatalog() {
   if (!catalog) return;
   const {models, job, notice} = catalog;
   const compare = $("compare-models").getAttribute("aria-expanded") === "true";
-  const key = JSON.stringify([catalog.active_id, models, notice, job?.id, job?.state, job?.source, job?.error, pendingModel, snapshot?.model_state, compare]);
+  const key = JSON.stringify([catalog.active_id, models, notice, job?.id, job?.state, job?.source, job?.error, pendingModel, serviceState, snapshot?.startup_error, compare]);
   if (catalogView !== key) {
     const download = $("hub-download");
     if (download) {
       const current = models.find(model => model.id === download.dataset.model);
-      download.disabled = !!pendingModel || modelBusy(job) || !canChooseDownload(current);
+      download.disabled = modelChangesBlocked() || !!pendingModel || modelBusy(job) || !canChooseDownload(current);
     }
     const row = document.activeElement?.closest("[data-model-id]");
     const action = document.activeElement?.dataset.modelAction;
@@ -549,7 +603,7 @@ async function loadCatalog(manual = false) {
     if (previous && previous.active_id !== data.active_id) {
       await refresh();
       const model = data.models.find(item => item.active);
-      if (model) notify("Включена модель «" + model.name + "».");
+      if (model && serviceState === "ready") notify("Включена модель «" + model.name + "».");
     }
     if (manual) notify("Список моделей обновлён.");
   } catch (error) {
@@ -571,6 +625,7 @@ async function loadCatalog(manual = false) {
 
 async function changeModel(model, action, options = {}) {
   if (pendingModel) return;
+  if (modelChangesBlocked()) { notify($("model-message").textContent, true); return; }
   if ($("modal").open) closeModal();
   clearTimeout(catalogTimer);
   ++catalogRequest;
@@ -600,7 +655,7 @@ function clientName(client) {
 }
 
 function codexProjectButton(c) {
-  return button("Открыть проект в Codex", async () => {
+  return modelButton("Открыть проект в Codex", async () => {
     const result = await api("/api/connections/" + c.id + "/launch", "POST", {desktop: true});
     if (result.opened && $("modal").open) closeModal();
   }, "button primary");
@@ -645,7 +700,7 @@ function connectionCard(c) {
   }
   if (installed && codexDesktop) actions.push(codexProjectButton(c));
   if (installed && c.client !== "codex_desktop" && (c.client !== "codex" || inventory.codex?.installed)) {
-    const launch = button(c.client === "codex" ? "Открыть в терминале" : "Открыть", async () => {
+    const launch = modelButton(c.client === "codex" ? "Открыть в терминале" : "Открыть", async () => {
       await api("/api/connections/" + c.id + "/launch", "POST");
       notify("Начните новую беседу в приложении.");
     });
@@ -653,7 +708,7 @@ function connectionCard(c) {
   }
   if (installed && c.auth_mode === "subscription") actions.push(button("Аккаунт и вход", () => accountModal(c)));
   if (["codex", "codex_desktop", "claude", "claude_desktop"].includes(c.client)) {
-    management.push(button("Проверить в чате", () => checkInChat(c)));
+    management.push(modelButton("Проверить в чате", () => checkInChat(c)));
   }
   management.push(button("Проверить связь", async () => {
     await api("/api/connections/" + c.id + "/check", "POST");
@@ -676,7 +731,7 @@ function connectionCard(c) {
   const received = c.route_check?.received_at;
   const receipt = received ? el("p", {class: "hint"}, "Последняя проверка в чате · " + new Date(received * 1000).toLocaleString("ru-RU")) : null;
   const info = [clientName(c.client), c.model === "auto" ? "Модель выбирается в приложении" : c.model,
-    c.profile === "contacts" ? "Обычная защита" : "Расширенная защита"].join(" · ");
+    c.profile === "contacts" ? "Личные данные и секреты" : "Также организации и пути"].join(" · ");
   const id = "connection-" + c.id;
   const details = el("details", {class: "connection-options", open: !!$(id)?.querySelector("details")?.open},
     el("summary", {}, "Проверка и управление"), el("p", {class: "connection-meta"}, info), receipt,
@@ -700,7 +755,7 @@ function providerModal(provider) {
     try { await api("/api/providers/" + provider, "PUT", {key: input.value.trim()}); input.value = ""; closeModal(); await refresh(); notify("Ключ сохранён. Облачная проверка не выполнялась."); }
     catch (error) { notify(error.message, true); } finally { save.disabled = false; }
   });
-  if (status.configured) form.append(el("div", {class: "actions"}, button("Проверить ключ и получить модели", async () => { await api("/api/providers/" + provider + "/check", "POST"); await refresh(); closeModal(); notify("Ключ проверен через каталог моделей. Генерация не выполнялась."); }), button("Удалить ключ", async () => { await api("/api/providers/" + provider, "DELETE"); closeModal(); await refresh(); }, "text-button")), el("p", {class: "hint"}, "Проверка обращается к облачному каталогу моделей; тексты не отправляются."));
+  if (status.configured) form.append(el("div", {class: "actions"}, modelButton("Проверить ключ и получить модели", async () => { await api("/api/providers/" + provider + "/check", "POST"); await refresh(); closeModal(); notify("Ключ проверен через каталог моделей. Генерация не выполнялась."); }), button("Удалить ключ", async () => { await api("/api/providers/" + provider, "DELETE"); closeModal(); await refresh(); }, "text-button")), el("p", {class: "hint"}, "Проверка обращается к облачному каталогу моделей. Тексты не отправляются."));
   modal(providers[provider], form);
 }
 
@@ -710,9 +765,8 @@ async function loadInventory() {
   await inventoryRequest;
 }
 
-async function connectionModal() {
+function connectionModal() {
   if (!snapshot) { notify("Подождите подключения к локальному сервису."); return; }
-  await loadInventory();
   const client = el("select", {id: "client-choice"}, ...Object.entries(names).map(([id, name]) => el("option", {value: id}, name)));
   client.value = "codex";
   const provider = el("select", {id: "provider-choice"}, ...Object.entries(providers).map(([id, name]) => el("option", {value: id}, name)));
@@ -757,15 +811,19 @@ async function connectionModal() {
     else accessHint.textContent = "Понадобится API-ключ. Запросы оплачиваются отдельно.";
   };
   const modelChoices = () => { options.replaceChildren(...snapshot.providers[provider.value].models.map(x => el("option", {value: x}))); model.value = ""; };
+  const showInstallation = () => {
+    const item = client.value === "codex" && inventory.codex_desktop?.installed ? inventory.codex_desktop : inventory[client.value];
+    installed.hidden = client.value === "chatgpt_chat" || client.value === "api" || item?.installed !== false;
+    installed.textContent = "Приложение не найдено. Настройки можно подготовить заранее.";
+  };
+  loadInventory().then(showInstallation);
   const change = () => {
     const fixed = ["codex", "chatgpt_chat"].includes(client.value) ? "openai" : client.value.startsWith("claude") ? "anthropic" : null;
     provider.disabled = !!fixed;
     providerFields.hidden = !!fixed;
     if (fixed) provider.value = fixed;
     name.value = client.value === "api" ? "Мой API-клиент" : client.value === "codex" ? "Мой Codex" : "Мой " + names[client.value].split(" · ")[0];
-    const item = client.value === "codex" && inventory.codex_desktop?.installed ? inventory.codex_desktop : inventory[client.value];
-    installed.hidden = client.value === "chatgpt_chat" || client.value === "api" || !!item?.installed;
-    installed.textContent = "Приложение не найдено. Настройки можно подготовить заранее.";
+    showInstallation();
     const modes = [];
     if (["chatgpt_chat", "claude_desktop"].includes(client.value)) modes.push(el("option", {value: "unavailable"}, "Личная подписка · прямой чат"));
     if (["codex", "claude"].includes(client.value)) modes.push(el("option", {value: "subscription"}, "Моя подписка"));
@@ -783,6 +841,8 @@ async function connectionModal() {
     submit.disabled = true;
     try {
       const c = await api("/api/connections", "POST", {client: client.value, provider: provider.value, name: name.value.trim(), model: model.value.trim(), profile: profile.value, auth_mode: authMode.value});
+      closeModal();
+      snapshot.onboarding_complete = true;
       await refresh(); await page("connections");
       if (c.client === "api") await credentials(c);
       else if (c.client === "claude_desktop") desktopModal(c);
@@ -857,37 +917,56 @@ async function credentials(c) {
 }
 
 function desktopModal(c) {
-  modal("Claude Desktop", el("p", {}, "После импорта Third-Party Inference запросы модели из Chat, Code и Cowork идут через ваш шлюз. Вы вводите сообщения прямо в Claude Desktop. Расходы учитываются в API-аккаунте."), el("ol", {}, el("li", {}, "Сохраните файл настройки кнопкой ниже."), el("li", {}, "В меню Help выберите Troubleshooting → Enable Developer Mode."), el("li", {}, "Developer → Configure Third-Party Inference. В списке конфигураций выберите Import configuration…"), el("li", {}, "Выберите Local-Privacy.json, затем Apply Changes → Relaunch now.")), el("p", {class: "hint"}, "При политике организации локальный импорт может быть недоступен. Настройки подписки не переносятся в API-режим."), el("div", {class: "actions"}, button("Сохранить файл настройки", async () => { const result = await api("/api/connections/" + c.id + "/desktop-export", "POST"); notify("Файл сохранён: " + result.path); }, "button primary"), button("Открыть Claude", () => api("/api/connections/" + c.id + "/launch", "POST"))));
+  modal("Claude Desktop", el("p", {}, "После импорта Third-Party Inference запросы модели из Chat, Code и Cowork идут через ваш шлюз. Вы вводите сообщения прямо в Claude Desktop. Расходы учитываются в API-аккаунте."), el("ol", {}, el("li", {}, "Сохраните файл настройки кнопкой ниже."), el("li", {}, "В меню Help выберите Troubleshooting → Enable Developer Mode."), el("li", {}, "Developer → Configure Third-Party Inference. В списке конфигураций выберите Import configuration…"), el("li", {}, "Выберите Local-Privacy.json, затем Apply Changes → Relaunch now.")), el("p", {class: "hint"}, "При политике организации локальный импорт может быть недоступен. Настройки подписки не переносятся в API-режим."), el("div", {class: "actions"}, button("Сохранить файл настройки", async () => { const result = await api("/api/connections/" + c.id + "/desktop-export", "POST"); notify("Файл сохранён: " + result.path); }, "button primary"), modelButton("Открыть Claude", () => api("/api/connections/" + c.id + "/launch", "POST"))));
+}
+
+function validStatus(data) {
+  return ["loading", "ready", "unavailable"].includes(data?.model_state)
+    && typeof data.active_model_id === "string"
+    && typeof data.onboarding_complete === "boolean" && typeof data.startup_error === "boolean"
+    && Array.isArray(data.connections) && data.connections.every(c => c?.id && Object.hasOwn(providers, c.provider))
+    && Array.isArray(data.recent) && data.recent.every(entry => entry && typeof entry === "object")
+    && Object.keys(providers).every(id => Array.isArray(data.providers?.[id]?.models));
 }
 
 async function refresh() {
-  if (refreshing) return;
-  refreshing = true;
+  const request = ++statusRequest;
+  const previous = snapshot;
+  clearTimeout(statusTimer);
   try {
-    const first = !snapshot;
-    snapshot = await api("/api/status");
-    if (first) {
-      loadCatalog();
-      loadInventory().then(render);
-    } else if (catalog && snapshot.active_model_id && snapshot.active_model_id !== catalog.active_id && !pendingModel) {
-      loadCatalog();
-    }
+    const data = await api("/api/status");
+    if (request !== statusRequest) return;
+    if (!validStatus(data)) throw new Error("Некорректный ответ Local Privacy.");
+    const started = serviceState === "loading" && data.model_state !== "loading";
+    snapshot = data;
+    renderService(data.maintenance ? "maintenance" : data.model_state);
+    render();
+    renderRouteCheck(data.connections);
+    document.querySelector(".sidebar").inert = false;
     $("loading").classList.add("hidden");
     $("content").classList.remove("hidden"); $("locked").classList.add("hidden");
-    render(); renderRouteCheck(snapshot.connections);
-    const account = snapshot.connections.find(c => c.id === $("account-login-status")?.dataset.connection);
+    if (!previous || started || (catalog && data.active_model_id !== catalog.active_id)) loadCatalog();
+    if (!previous && data.connections.length) loadInventory().then(render);
+    const account = data.connections.find(c => c.id === $("account-login-status")?.dataset.connection);
     if (account) renderAccountLogin(account.id, account.login_state || "idle");
   }
   catch (error) {
-    $("service-dot").className = "status-dot error";
-    $("service-caption").textContent = "Нет связи с сервисом";
+    if (request !== statusRequest) return;
+    snapshot = previous;
+    renderService("offline");
     $("loading").classList.toggle("hidden", !!snapshot || error.code === "unauthorized");
     if (!snapshot && error.code !== "unauthorized") {
       $("loading").replaceChildren(el("h1", {}, "Нет связи с Local Privacy"),
         el("p", {}, "Проверьте, что приложение запущено на этом Mac."), button("Повторить", refresh));
     }
   }
-  finally { refreshing = false; }
+  finally {
+    if (request === statusRequest) {
+      statusTimer = setTimeout(() => {
+        if (!document.hidden || $("account-login-status")?.dataset.state === "pending") refresh();
+      }, serviceState === "loading" ? 1200 : 5000);
+    }
+  }
 }
 
 document.querySelectorAll("[data-page]").forEach(x => x.addEventListener("click", () => page(x.dataset.page).catch(error => notify(error.message, true))));
@@ -899,6 +978,35 @@ $("open-providers").addEventListener("click", async () => {
   $("providers-title").focus();
 });
 $("first-connection").addEventListener("click", connectionModal);
+$("skip-onboarding").addEventListener("click", async () => {
+  $("skip-onboarding").disabled = $("first-connection").disabled = true;
+  try {
+    await api("/api/onboarding", "PUT", {});
+    snapshot.onboarding_complete = true;
+    render();
+    if (currentPage === "overview") $("add-connection").focus({preventScroll: true});
+    refresh();
+  } catch {
+    notify("Не удалось сохранить выбор. Повторите попытку.", true);
+  } finally {
+    $("skip-onboarding").disabled = $("first-connection").disabled = false;
+  }
+});
+$("retry-startup").addEventListener("click", async event => {
+  const control = event.currentTarget;
+  control.disabled = true;
+  try {
+    if (serviceState === "unavailable" && snapshot.startup_error) {
+      await api("/api/models/retry", "POST", {});
+      renderService("loading");
+    }
+  } catch (error) {
+    notify(errors[error.code] || "Не удалось перезапустить модель. Повторите попытку.", true);
+  } finally {
+    await refresh();
+    control.disabled = false;
+  }
+});
 $("compare-models").addEventListener("click", event => {
   const button = event.currentTarget;
   const expand = button.getAttribute("aria-expanded") !== "true";
@@ -922,7 +1030,7 @@ $("save-personal").addEventListener("click", async event => {
 $("save-privacy").addEventListener("click", async event => {
   event.target.disabled = true;
   try { await api("/api/privacy", "PUT", {private_literals: $("private-literals").value.split("\n").map(x => x.trim()).filter(Boolean)}); notify("Словарь сохранён."); await refresh(); }
-  catch (error) { notify(error.message, true); } finally { event.target.disabled = false; }
+  catch (error) { notify(error.message, true); } finally { event.target.disabled = serviceState !== "ready"; }
 });
 $("clear-sessions").addEventListener("click", () => modal("Удалить данные сессий?", el("p", {}, "Все таблицы подстановок будут удалены. Подключения и API-ключи сохранятся. Продолжайте работу в новых беседах."), el("div", {class: "modal-footer"}, button("Отмена", closeModal), button("Удалить", async () => { await api("/api/privacy/sessions", "DELETE"); resetDrafts(); closeModal(); notify("Таблицы подстановок удалены."); }, "button danger"))));
 $("detector-mode").addEventListener("change", () => {
@@ -931,7 +1039,7 @@ $("detector-mode").addEventListener("change", () => {
 $("apply-detector").addEventListener("click", async () => {
   const path = $("detector-mode").value === "hybrid" ? $("mmbert-path").value.trim() : null;
   if (path === "") { notify(errors.invalid_model_path, true); $("mmbert-path").focus(); return; }
-  if (path === snapshot.mmbert_path && (!snapshot.active_model_id || snapshot.active_model_id === "gliner")) { notify("Этот режим уже активен."); return; }
+  if (serviceState === "ready" && path === snapshot.mmbert_path && (!snapshot.active_model_id || snapshot.active_model_id === "gliner")) { notify("Этот режим уже активен."); return; }
   const controls = [$("apply-detector"), $("replace-model"), $("detector-mode"), $("mmbert-path")];
   controls.forEach(control => control.disabled = true);
   $("apply-detector").textContent = "Проверяем файлы…";
@@ -952,9 +1060,6 @@ $("replace-model").addEventListener("click", async event => {
   catch (error) { notify(error.message, true); } finally { event.target.disabled = false; }
 });
 refresh();
-setInterval(() => {
-  if (!document.hidden || $("account-login-status")?.dataset.state === "pending") refresh();
-}, 5000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     refresh();
@@ -967,3 +1072,4 @@ $("toggle-autostart").addEventListener("click", async event => {
   try { await api("/api/service", "PUT", {autostart: event.target.dataset.enabled !== "true"}); await loadService(); notify("Настройка применяется при следующем входе в систему."); }
   catch (error) { notify(error.message, true); } finally { event.target.disabled = false; }
 });
+document.documentElement.dataset.panel = "ready";
