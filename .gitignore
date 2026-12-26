@@ -1,0 +1,53 @@
+# New files are private by default. Git continues to track versioned files.
+*
+!/.gitignore
+!/README.md
+!/pyproject.toml
+!/uv.lock
+!/config.example.json
+!/start.command
+
+# Service and macOS application
+!/src/
+!/src/privacy_gateway/
+!/src/privacy_gateway/**/
+!/src/privacy_gateway/**/*.py
+!/src/privacy_gateway/native/*.swift
+!/src/privacy_gateway/static/**/*.js
+!/src/privacy_gateway/static/**/*.css
+!/src/privacy_gateway/static/**/*.html
+!/src/privacy_gateway/static/benchmark.json
+!/packaging/
+!/packaging/macos/
+!/packaging/macos/*.swift
+!/packaging/macos/build.py
+
+# Only finalized, aggregated metrics belong here.
+!/results/
+!/results/c1-java.json
+!/results/c1-multilingual.json
+!/results/*-final.json
+!/results/*-final.csv
+
+# Keep local files out even within the source tree.
+.*/
+.env
+.env.*
+*.local.*
+*_local.py
+__pycache__/
+*.egg-info/
+build/
+dist/
+logs/
+checkpoints/
+models/
+runs/
+**/secrets.*
+**/credentials.*
+**/private.*
+**/config.local.*
+*.pem
+*.key
+*.p12
+*.pfx
