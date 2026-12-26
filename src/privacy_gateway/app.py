@@ -21,6 +21,7 @@ from .detection import DetectionEngine
 from .drafts import TEXT_LIMIT, DesktopDrafts, open_claude, validate_text
 from .errors import GatewayError, require
 from .integrations import Integrations
+from .model_manager import ModelManager
 from .personal import PersonalPolicy
 from .protocols import RequestAdapter, ResponseAdapter, dump, shape, strict_json, strings
 from .selection import gateway_proof
@@ -142,7 +143,7 @@ def create_app(
 
     @asynccontextmanager
     async def initialize(app):
-        nonlocal engine, state
+        nonlocal state
         app.state.admin_token = admin_token or load_admin_token(settings.runtime_dir)
         state = state or (
             MemoryState() if transport is not None else SecureState(settings.runtime_dir)
@@ -166,13 +167,15 @@ def create_app(
         settings.private_literals = state.get(
             "preferences", "private_literals", settings.private_literals
         )
+        app.state.models = ModelManager(app.state, settings)
         if engine is None:
-            engine = (
-                DetectorWorker(settings)
+            app.state.engine = (
+                app.state.models.restore(saved_model)
                 if settings.detector == "gliner"
                 else DetectionEngine(None, settings.private_literals)
             )
-        app.state.engine = engine
+        else:
+            app.state.engine = engine
 
         async def cleanup():
             while True:
@@ -195,6 +198,7 @@ def create_app(
                 yield
             finally:
                 cleanup_task.cancel()
+                await app.state.models.close()
                 await app.state.integrations.close_logins()
                 try:
                     await cleanup_task
@@ -315,6 +319,7 @@ def create_app(
                 item["login_state"] = app.state.integrations.login_state(item["id"])
         return {
             "detector": settings.detector,
+            "active_model_id": app.state.models.active_id,
             "model": settings.model_path if settings.detector == "gliner" else None,
             "mmbert_path": getattr(app.state.engine, "options", {}).get("mmbert_path"),
             "mmbert_suggestion": suggested_mmbert_path(settings.model_path)
@@ -343,6 +348,18 @@ def create_app(
             "model_state": "ready" if getattr(app.state.engine, "ready", True) else "unavailable",
             "private_literals_count": len(settings.private_literals),
         }
+
+    @app.get("/api/models")
+    async def model_list(request: Request):
+        admin(request)
+        return app.state.models.snapshot()
+
+    @app.post("/api/models/{model_id}/{action}")
+    async def model_action(model_id: str, action: str, request: Request):
+        admin(request)
+        value = await body(request)
+        shape(value, {"confirm"} if action == "activate" else set())
+        return await app.state.models.perform(model_id, action, value.get("confirm"))
 
     @app.get("/api/integrations")
     async def integrations_inventory(request: Request):
@@ -646,18 +663,34 @@ def create_app(
             and all(isinstance(x, str) and 2 <= len(x) <= 256 for x in values),
             "invalid_private_literals",
         )
-        require(app.state.inflight == 0 and not app.state.maintenance, "gateway_busy", 409)
-        settings.private_literals = list(dict.fromkeys(values))
-        state.set("preferences", "private_literals", settings.private_literals)
+        app.state.models.idle()
+        require(app.state.inflight == 0, "gateway_busy", 409)
+        literals = list(dict.fromkeys(values))
         if isinstance(app.state.engine, DetectorWorker):
             app.state.maintenance = True
+            previous = app.state.engine
+            replacement = None
             try:
-                app.state.engine.options["private_literals"] = settings.private_literals
-                await asyncio.to_thread(app.state.engine.stop)
-                await asyncio.to_thread(app.state.engine.start)
+                options = previous.options
+                replacement = await asyncio.to_thread(
+                    DetectorWorker,
+                    replace(settings, private_literals=literals),
+                    options.get("mmbert_path"),
+                    model_id=options.get("model_id", "gliner"),
+                    checkpoint_path=options.get("checkpoint_path"),
+                )
+                state.set("preferences", "private_literals", literals)
+                settings.private_literals = literals
+                app.state.engine = replacement
+                replacement = None
+                await asyncio.to_thread(previous.stop)
             finally:
+                if replacement is not None:
+                    replacement.stop()
                 app.state.maintenance = False
         else:
+            state.set("preferences", "private_literals", literals)
+            settings.private_literals = literals
             app.state.engine.private_literals = tuple(settings.private_literals)
             if isinstance(app.state.engine, DetectionEngine):
                 app.state.engine.definitions.clear()
@@ -690,14 +723,16 @@ def create_app(
             )
             extra = Path(mmbert_path)
             require(not extra.is_symlink() and extra.is_dir(), "model_not_found", 404)
-        require(app.state.inflight == 0 and not app.state.maintenance, "gateway_busy", 409)
+        app.state.models.idle()
+        require(app.state.inflight == 0, "gateway_busy", 409)
         app.state.maintenance = True
         replacement = None
         try:
             candidate = replace(settings, model_path=str(path), threshold=threshold)
             replacement = await asyncio.to_thread(DetectorWorker, candidate, mmbert_path)
-            if not mode_only:
+            if not mode_only or app.state.models.active_id != "gliner":
                 state.set("preferences", "model", {"path": str(path), "threshold": threshold})
+            app.state.models.use_default()
             previous = app.state.engine
             app.state.engine = replacement
             if not mode_only:
@@ -1062,6 +1097,7 @@ def create_app(
         require(app.state.inflight < settings.queue_size, "queue_full", 429)
         key = "" if subscription else provider_key(provider)
         require(probe or subscription or bool(key), "provider_not_configured", 503)
+        require(not app.state.maintenance, "gateway_maintenance", 503)
         session.active = True
         session.branches.add(thread)
         app.state.inflight += 1

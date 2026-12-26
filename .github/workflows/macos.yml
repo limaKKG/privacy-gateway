@@ -1,0 +1,124 @@
+name: Local Privacy for macOS
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Опубликовать релиз из main по версии в pyproject.toml
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Require main for manual releases
+        if: inputs.publish && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Manual publication requires the main branch."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.13.9"
+          require-checksums: true
+          enable-cache: false
+      - name: Install dependencies with managed Python
+        run: uv sync --managed-python --python 3.12 --frozen --extra model --no-dev
+      - name: Check release version
+        id: version
+        run: |
+          .venv/bin/python -B - <<'PY'
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+          from privacy_gateway import __version__
+
+          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or version != __version__:
+              raise SystemExit("Expected the same X.Y.Z version in pyproject.toml and the app")
+          tag = f"v{version}"
+          if os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF"] != f"refs/tags/{tag}":
+              raise SystemExit(f"Expected tag {tag} for this version")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"tag={tag}", file=output)
+          PY
+      - name: Build, sign and archive the app
+        env:
+          ARCHIVE: Local-Privacy-${{ steps.version.outputs.tag }}-macOS-arm64.zip
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+        run: |
+          .venv/bin/python -B packaging/macos/build.py --output "$RUNNER_TEMP/package"
+          cd "$RUNNER_TEMP/package"
+          ditto -c -k --sequesterRsrc --keepParent "Local Privacy.app" "$ARCHIVE"
+          unzip -tq "$ARCHIVE"
+          shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Local-Privacy-${{ steps.version.outputs.tag }}-macOS-arm64
+          path: |
+            ${{ runner.temp }}/package/Local-Privacy-${{ steps.version.outputs.tag }}-macOS-arm64.zip
+            ${{ runner.temp }}/package/Local-Privacy-${{ steps.version.outputs.tag }}-macOS-arm64.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ (github.event_name == 'push' || inputs.publish) && 1 || 7 }}
+
+  release:
+    needs: build
+    if: github.event_name == 'push' || (inputs.publish && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+      ARCHIVE: Local-Privacy-${{ needs.build.outputs.tag }}-macOS-arm64.zip
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Local-Privacy-${{ needs.build.outputs.tag }}-macOS-arm64
+      - name: Verify the release archive
+        shell: bash
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha256sum "$ARCHIVE" | cmp - "$ARCHIVE.sha256"
+      - name: Publish a new GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists."
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          fi
+          commit=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha)
+          if [[ "$commit" != "$GITHUB_SHA" ]]; then
+            echo "::error::Tag $TAG does not point to the built commit."
+            exit 1
+          fi
+          gh release create "$TAG" "$ARCHIVE" "$ARCHIVE.sha256" --verify-tag \
+            --title "Local Privacy $TAG для macOS" --notes-file - <<'NOTES'
+          Для Mac с Apple Silicon (arm64) и macOS 14 или новее.
+
+          Скачайте ZIP и файл .sha256. Сверьте контрольную сумму, распакуйте архив и перенесите Local Privacy.app в «Программы».
+
+          У приложения локальная подпись ad hoc. Нотаризацию Apple оно не проходило, поэтому macOS может заблокировать первый запуск.
+
+          Веса GLiNER в архив не входят. Для установки модели запустите её загрузку в приложении. Потребуется подключение к интернету.
+          NOTES

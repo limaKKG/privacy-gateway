@@ -31,6 +31,9 @@
 
 # Keep local files out even within the source tree.
 .*/
+!/.github/
+!/.github/workflows/
+!/.github/workflows/macos.yml
 .env
 .env.*
 *.local.*

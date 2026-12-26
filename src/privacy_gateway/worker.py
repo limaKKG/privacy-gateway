@@ -2,6 +2,7 @@ import multiprocessing
 import socket
 import threading
 import time
+from pathlib import Path
 
 from .errors import GatewayError
 
@@ -10,19 +11,32 @@ def worker_main(pipe, options):
     try:
         from .detection import DetectionEngine, GLiNERDetector, MMbertDetector
 
-        model = GLiNERDetector(
-            options["model_path"], options["threshold"], options["device"], options["threads"]
-        )
-
         def deny_network(*args, **kwargs):
             raise OSError("Detector network disabled")
 
         socket.socket.connect = deny_network
         socket.socket.connect_ex = deny_network
         socket.create_connection = deny_network
+        model_id = options.get("model_id", "gliner")
+        checkpoint_path = options.get("checkpoint_path")
         extra = None
-        if options.get("mmbert_path"):
-            extra = MMbertDetector(options["mmbert_path"], options["device"])
+        if model_id == "gliner" and checkpoint_path is None:
+            model = GLiNERDetector(
+                options["model_path"], options["threshold"], options["device"], options["threads"]
+            )
+            if options.get("mmbert_path"):
+                extra = MMbertDetector(options["mmbert_path"], options["device"])
+        elif (
+            model_id in {"s04", "r05", "t01"} and checkpoint_path and not options.get("mmbert_path")
+        ):
+            from .checkpoint_detector import CheckpointDetector
+            from .model_store import verify_package
+
+            root = Path(checkpoint_path)
+            verify_package(root, model_id)
+            model = CheckpointDetector(root, model_id, options["device"], options["threads"])
+        else:
+            raise ValueError("Invalid detector selection")
         engine = DetectionEngine(model, options["private_literals"], extra)
         engine.detect("Local text processing is ready.", "project")
         pipe.send((True, {"parameters": model.parameters + (extra.parameters if extra else 0)}))
@@ -48,12 +62,14 @@ def worker_main(pipe, options):
 
 
 class DetectorWorker:
-    def __init__(self, settings, mmbert_path=None):
+    def __init__(self, settings, mmbert_path=None, *, model_id="gliner", checkpoint_path=None):
         self.options = {
             key: getattr(settings, key)
             for key in ("model_path", "threshold", "device", "threads", "private_literals")
         }
         self.options["mmbert_path"] = mmbert_path
+        self.options["model_id"] = model_id
+        self.options["checkpoint_path"] = checkpoint_path
         self.timeout = settings.detector_timeout
         self.lock = threading.Lock()
         self.process = None

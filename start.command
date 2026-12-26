@@ -1,32 +1,20 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
-build_version=$(/usr/bin/sed -n 's/^__version__ = "\([^"]*\)"/\1/p' src/privacy_gateway/__init__.py)
-for bundle in "$PWD/dist/macos-v$build_version/Local Privacy.app" "$HOME/Applications/Local Privacy.app"; do
-  if [[ -d "$bundle" ]]; then
-    exec /usr/bin/open "$bundle"
-  fi
-done
-
+if (( $# == 0 )); then
+  build_version=$(/usr/bin/sed -n 's/^__version__ = "\([^"]*\)"/\1/p' src/privacy_gateway/__init__.py)
+  for bundle in "$HOME/Applications/Local Privacy.app" "$PWD/dist/macos-v$build_version/Local Privacy.app" "/Applications/Local Privacy.app"; do
+    if [[ -d "$bundle" ]] && [[ "$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$bundle/Contents/Info.plist" 2>/dev/null)" == "$build_version" ]]; then
+      exec /usr/bin/open "$bundle"
+    fi
+  done
+elif [[ "$1" != --source ]] || (( $# > 2 )); then
+  print 'Для запуска приложения выполните ./start.command'
+  print 'Из исходников доступны ./start.command --source start|status|stop|restart'
+  exit 2
+fi
 if [[ ! -x .venv/bin/privacy-gateway ]]; then
-  print 'Сначала установите зависимости: uv sync --extra model --extra research'
+  print 'Сначала установите зависимости командой uv sync --frozen --extra model --python 3.12'
   exit 1
 fi
-if .venv/bin/privacy-gateway status >/dev/null 2>&1; then
-  exec .venv/bin/privacy-gateway ui
-fi
-.venv/bin/privacy-gateway serve &
-gateway_pid=$!
-trap 'kill "$gateway_pid" 2>/dev/null || true' EXIT INT TERM
-for attempt in {1..40}; do
-  if .venv/bin/privacy-gateway status >/dev/null 2>&1; then
-    .venv/bin/privacy-gateway ui
-    break
-  fi
-  if ! kill -0 "$gateway_pid" 2>/dev/null; then
-    wait "$gateway_pid"
-    exit 1
-  fi
-  sleep 1
-done
-wait "$gateway_pid"
+exec .venv/bin/python -I -B -m privacy_gateway.desktop --source "${2:-start}"

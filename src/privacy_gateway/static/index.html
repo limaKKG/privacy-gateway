@@ -1,43 +1,143 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Local Privacy</title><link rel="stylesheet" href="/assets/style.css"><script src="/assets/app.js" defer></script><script src="/assets/drafts.js" defer></script></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Local Privacy</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+  <script src="/assets/drafts.js" defer></script>
+</head>
 <body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 2.4 20 5.5V11c0 5.3-3.8 8.6-8 10.6C7.8 19.6 4 16.3 4 11V5.5Z"/>
+    <path d="m8.6 11.6 2.3 2.3 4.7-5"/>
+  </symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/>
+    <rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/>
+  </symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-2.7-3L14 4.3a4.1 4.1 0 0 1 5.8 5.8l-3.4 3.4a4.1 4.1 0 0 1-5.8 0m1.1 4.5L10 19.7a4.1 4.1 0 0 1-5.8-5.8l3.4-3.4a4.1 4.1 0 0 1 5.8 0"/></symbol>
+  <symbol id="i-compose" viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6"/><path d="m16.8 4 3.2 3.2M9 15l3.7-.7L21 6a2.3 2.3 0 0 0-3.2-3.2l-8.2 8.4Z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M13.6 14.2a6 6 0 1 0-3.8-3.8L3 17.2V21h4v-3h3v-2Z"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-model" viewBox="0 0 24 24"><path d="m12 2.8 9.5 5.1-9.5 5-9.5-5Zm-9.5 9.3 9.5 5 9.5-5m-19 4.2 9.5 5 9.5-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.6"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5m11-4a8.3 8.3 0 0 0-15-3m-1 7a8.3 8.3 0 0 0 15 3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 9v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7L9 4H5a2 2 0 0 0-2 2Zm0 1h18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="13" rx="2"/><path d="M2 20h20"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17 19H6a4.5 4.5 0 0 1-.7-8.95 6.7 6.7 0 0 1 13.1-1A5.1 5.1 0 0 1 17 19Z"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  <symbol id="i-inspect" viewBox="0 0 24 24">
+    <circle cx="10.5" cy="10.5" r="7"/><path d="m15.6 15.6 5 5M7.5 10.5l2 2 4-4"/>
+  </symbol>
+  <symbol id="i-feather" viewBox="0 0 24 24">
+    <path d="m3 21 12-12M6 18v-5l8-8a4.25 4.25 0 0 1 6 6l-7 7Zm6-6h6.5"/>
+  </symbol>
+  <symbol id="i-flash" viewBox="0 0 24 24"><path d="M13.5 2 4 13h7l-.5 9L20 10.5h-7Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+</svg>
 <aside class="sidebar">
-  <a class="brand" href="#"><span class="brandmark">lp<span>·</span></span><span>Local Privacy</span></a>
-  <div class="sidebar-caption">ЛИЧНОЕ ПРОСТРАНСТВО</div>
-  <nav aria-label="Основная навигация"><button class="nav active" data-page="overview"><span>◈</span> Обзор</button><button class="nav" data-page="connections"><span>↗</span> Подключения <span class="nav-count" id="connection-count">0</span></button><button class="nav" data-page="drafts"><span aria-hidden="true">✎</span> Черновики Claude</button><button class="nav" data-page="privacy"><span>◎</span> Приватность</button><button class="nav" data-page="quality"><span>▥</span> Модель и качество</button></nav>
-  <div class="sidebar-bottom"><span class="status-dot" id="service-dot"></span><span id="service-caption">Подключение к сервису</span><small>Обработка на этом устройстве</small></div>
+  <button class="brand" data-page="overview"><span class="brandmark"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>Local Privacy</button>
+  <nav aria-label="Основная навигация">
+    <button class="nav active" data-page="overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Обзор</button>
+    <button class="nav" data-page="connections"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Подключения <span class="nav-count" id="connection-count" hidden></span></button>
+    <button class="nav" data-page="drafts"><svg class="icon" aria-hidden="true"><use href="#i-compose"/></svg>Черновики</button>
+    <div class="sidebar-caption">Настройки</div>
+    <button class="nav" data-page="quality"><svg class="icon" aria-hidden="true"><use href="#i-model"/></svg>Модели<span id="model-indicator" class="nav-count" hidden></span></button>
+    <button class="nav" data-page="privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Приватность</button>
+  </nav>
+  <div class="sidebar-bottom" role="status"><span class="status-dot" id="service-dot"></span><span id="service-caption">Подключение…</span></div>
 </aside>
 <main>
-  <header class="topbar"><span id="breadcrumb">Обзор</span><div class="device-tag"><span>⌘</span> Локальное устройство</div></header>
-  <div id="locked" class="empty hidden"><h1>Откройте Local Privacy</h1><p>Запустите приложение из папки «Программы» или командой <code>privacy-gateway ui</code>.</p></div>
-  <div id="content">
-    <div class="address-notice hidden" id="address-notice" role="status"><span>Запрос ожидает решения о точном адресе</span><button type="button" class="button" id="review-address">Посмотреть запрос</button></div>
+  <div id="locked" class="empty hidden"><h1>Откройте Local Privacy</h1><p>Запустите приложение из папки «Программы».</p></div>
+  <div id="loading" class="empty" role="status"><p>Подключаемся к Local Privacy…</p></div>
+  <div id="content" class="hidden">
+    <div class="address-notice hidden" id="address-notice" role="status"><span>Приложение запрашивает точный адрес</span><button type="button" class="button" id="review-address">Посмотреть запрос</button></div>
     <section id="page-overview" class="page">
-      <div class="eyebrow">ПРИВАТНОСТЬ ПОД ВАШИМ КОНТРОЛЕМ</div>
-      <div class="page-title"><div><h1>Ваш AI. Ваши правила.</h1><p class="lead">Находите и скрывайте чувствительные данные до отправки в облако.</p></div><span class="pill" id="overall-state">Настройка</span></div>
-      <div class="flow-panel"><div class="flow-step"><span class="flow-icon">⌘</span><strong>Ваш инструмент</strong><small>Codex, Claude, OpenCode, API</small></div><span class="flow-line">→</span><div class="flow-step flow-local"><span class="flow-icon">◈</span><strong>Local Privacy</strong><small>Проверка и подстановка локально</small></div><span class="flow-line">→</span><div class="flow-step"><span class="flow-icon">☁</span><strong>Облачная модель</strong><small>Получает обработанный запрос</small></div></div>
-      <div class="section-heading"><div><h2>Начните с двух шагов</h2><p>Выберите инструмент и способ подключения: подписка или API-ключ.</p></div></div>
-      <div class="setup-grid"><article class="card setup-card"><span class="step-number">01</span><h3>Выберите способ доступа</h3><p>Личная подписка подходит для локального Codex и Claude Code CLI. Claude Desktop принимает подключение через API.</p><div id="provider-summary"></div><button class="button" id="open-providers">Ключи API <span>↗</span></button></article><article class="card setup-card"><span class="step-number">02</span><h3>Подключите инструменты</h3><p>Создайте подключение и примените настройки из приложения.</p><div class="client-names">Codex <span>·</span> Claude <span>·</span> OpenCode</div><button class="button primary" id="add-connection">Подключить инструмент <span>＋</span></button></article></div>
-      <div class="section-heading"><div><h2>Последняя активность</h2><p>Только счётчики и статусы. Тексты запросов здесь не сохраняются.</p></div><span class="muted" id="active-requests"></span></div><div id="activity" class="card activity"></div>
-      <p class="scope-note">На маршруте к модели шлюз проверяет сообщения, историю, результаты инструментов и текст вложений. В окнах с прямой отправкой на Mac можно выделить текст и выбрать «Службы → Скрыть данные в выделении» перед отправкой. Самостоятельные сетевые вызовы инструментов имеют свой маршрут.</p>
+      <div class="page-title">
+        <h1>Обзор</h1>
+        <button class="button primary" id="add-connection"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Подключить</button>
+      </div>
+      <article class="intro" id="intro">
+        <div>
+          <h2>Подключите приложение</h2>
+          <p>Local Privacy скроет найденные личные данные на Mac до отправки в облако.</p>
+          <button class="button primary" id="first-connection"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Подключить</button>
+          <button class="text-button" id="open-providers">Ключи API</button>
+        </div>
+        <figure class="example" aria-label="Пример замены электронной почты">
+          <div class="message">
+            <span><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg>На вашем Mac</span>
+            Пишите на <mark>alex@example.org</mark>
+          </div>
+          <div class="message">
+            <span><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>В облаке</span>
+            Пишите на <mark><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>скрытый адрес</mark>
+          </div>
+        </figure>
+      </article>
+      <div id="overview-connected" hidden>
+        <div class="section-heading"><h2>Подключения</h2><button class="text-button" data-page="connections">Управлять<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+        <div class="card rows" id="overview-list"></div>
+      </div>
+      <div class="section-heading"><h2>Локальная проверка</h2></div>
+      <div class="card rows">
+        <button class="row" data-page="quality" id="overview-model">
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-model"/></svg></span>
+          <span class="row-copy"><strong>Модель распознавания</strong><small id="overview-model-name">Загружаем состояние…</small></span>
+          <span class="row-link">Выбрать модель</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+        <button class="row" data-page="privacy">
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+          <span class="row-copy"><strong>Правила приватности</strong><small>Что скрывать и личный словарь</small></span>
+          <svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+        <button class="row" data-page="drafts" id="intro-drafts">
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-compose"/></svg></span>
+          <span class="row-copy"><strong>Черновики Claude</strong><small>Проверьте текст перед отправкой в Claude</small></span>
+          <svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+      </div>
+      <details class="scope-note" id="activity-section" hidden>
+        <summary>Последние запросы <span class="muted" id="active-requests"></span></summary>
+        <div id="activity" class="card rows"></div>
+      </details>
+      <details class="scope-note">
+        <summary>Как работает проверка?</summary>
+        <p>Проверяются только запросы через Local Privacy, включая историю и текст поддерживаемых файлов. Модель может что-то пропустить. Важные значения добавьте в личный словарь.</p>
+        <p>В обычном чате на Mac выделите текст и выберите «Службы → Скрыть данные в выделении». Проверьте результат перед отправкой.</p>
+      </details>
     </section>
     <section id="page-connections" class="page hidden">
-      <div class="eyebrow">ИНСТРУМЕНТЫ</div><div class="page-title"><div><h1>Подключения</h1><p class="lead">Для каждого инструмента — отдельный доступ и свой профиль защиты.</p></div><button class="button primary" id="new-connection">＋ Подключить</button></div><div id="connections-list" class="connections-grid"></div>
-      <div class="section-heading"><div><h2>Ключи API</h2><p>Для подключений по подписке ключи добавлять не нужно.</p></div></div><div id="providers-list" class="provider-grid"></div>
+      <div class="page-title">
+        <div><h1>Подключения</h1></div>
+        <button class="button primary" id="new-connection"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>Подключить</button>
+      </div>
+      <div id="connections-list" class="connections-grid"></div>
+      <details class="scope-note" id="provider-settings">
+        <summary id="providers-title">Ключи API</summary>
+        <p>Для подписки ключ не нужен.</p>
+        <div id="providers-list" class="provider-grid"></div>
+      </details>
     </section>
     <section id="page-drafts" class="page hidden" aria-labelledby="drafts-heading">
-      <div class="page-title"><div><h1 id="drafts-heading">Черновики Claude</h1><p class="lead">Подготовьте текст здесь и откройте его в Claude Desktop со своей подпиской.</p></div></div>
+      <div class="page-title"><div><h1 id="drafts-heading">Черновики Claude</h1><p class="lead">Проверьте текст на Mac и откройте его в Claude Desktop.</p></div></div>
       <div class="draft-workspace">
         <div id="draft-picker" class="draft-picker hidden"><label for="draft-history">Мои черновики</label><select id="draft-history"></select></div>
         <article id="draft-compose" class="card draft-card">
-          <h2>Новый черновик</h2>
-          <label for="draft-source">Что вы хотите отправить Claude?</label>
+          <label for="draft-source">Сообщение для Claude</label>
           <textarea id="draft-source" rows="6" autocomplete="off" spellcheck="false" autocorrect="off"></textarea>
           <label for="draft-profile">Что скрывать</label>
-          <select id="draft-profile"><option value="contacts">Контакты, имена, идентификаторы и секреты</option><option value="project">Также организации и локальные пути</option></select>
+          <select id="draft-profile"><option value="contacts">Личные данные и секреты</option><option value="project">Также организации и пути</option></select>
           <div class="draft-actions"><button type="button" id="draft-prepare" class="button primary" disabled>Проверить текст</button></div>
-          <p class="draft-note">Проверка выполняется на этом устройстве. Известные вам значения можно заранее добавить в личный словарь в разделе «Приватность».</p>
         </article>
         <div id="draft-reviewed" class="hidden">
           <article class="card draft-card">
@@ -46,7 +146,7 @@
             <label for="draft-masked">Текст для Claude</label>
             <textarea id="draft-masked" rows="5" readonly spellcheck="false"></textarea>
             <button type="button" class="button" id="draft-hide">Скрыть выделенное</button>
-            <p class="draft-note">Если осталось личное значение, выделите его в тексте. Кнопка скроет все его точные вхождения. Файлы, контекст проекта, результаты инструментов и текст, добавленный в самом Claude, обрабатывает Claude напрямую.</p>
+            <p class="draft-note">Проверьте замены и выделите пропуски. Файлы и текст, добавленные в Claude, отправляются напрямую.</p>
             <label for="draft-target">Открыть новый черновик в</label>
             <select id="draft-target"><option value="chat">Chat</option><option value="code">Code</option><option value="cowork">Cowork</option></select>
             <div class="draft-actions"><button type="button" id="draft-open" class="button primary">Открыть в Claude Desktop</button><button type="button" id="draft-address" class="button hidden">Открыть с точным адресом…</button><button type="button" id="draft-copy" class="button">Скопировать текст для Claude</button></div>
@@ -54,7 +154,7 @@
           </article>
           <article class="card draft-card">
             <h2>Восстановить ответ</h2>
-            <label for="draft-reply">Скопируйте ответ из Claude и вставьте сюда</label>
+            <label for="draft-reply">Вставьте ответ из Claude</label>
             <textarea id="draft-reply" rows="3" spellcheck="false" autocomplete="off" autocorrect="off"></textarea>
             <button type="button" class="button" id="draft-restore" disabled>Восстановить локально</button>
             <div id="draft-result" class="hidden">
@@ -65,48 +165,123 @@
           </article>
         </div>
         <p id="draft-status" class="draft-status" role="status" aria-live="polite"></p>
-        <p class="draft-note">Таблица замен хранится в памяти Local Privacy один час с момента проверки. Перезапуск сервиса и удаление черновика очищают её.</p>
+        <details class="scope-note">
+          <summary>О проверке и восстановлении</summary>
+          <p>Проверяем только этот текст. Свои имена и коды можно добавить в личный словарь.</p>
+          <p>Восстановить ответ можно в течение часа. При удалении черновика или перезапуске сервиса замены стираются.</p>
+        </details>
       </div>
     </section>
     <section id="page-privacy" class="page hidden">
-      <div class="eyebrow">ПОЛИТИКА ОБРАБОТКИ</div><div class="page-title"><div><h1>Приватность</h1><p class="lead">Управляйте тем, какие значения должны оставаться на устройстве.</p></div></div>
-      <article class="card personal-policy">
-        <h2>Личные сведения</h2>
-        <p>Выберите, какие значения дополнительно скрывать в сообщениях, истории и результатах инструментов.</p>
-        <fieldset id="personal-categories"><legend>Категории</legend><label><input type="checkbox" value="address"> Почтовый адрес</label><label><input type="checkbox" value="height"> Рост</label><label><input type="checkbox" value="weight"> Вес</label></fieldset>
-        <label for="nearby-area">Какой район можно сообщать для поиска поблизости?</label>
-        <input id="nearby-area" maxlength="90" autocomplete="off" spellcheck="false" aria-describedby="nearby-help">
-        <p id="nearby-help">Можно указать город, район или метро. Для прямого вопроса о местах рядом к сообщению будет добавлено это название. Точный адрес продолжит проходить маскирование. Оставьте поле пустым, чтобы отключить подсказку.</p>
-        <label class="allow-address"><input type="checkbox" id="ask-address"> Предлагать разовую передачу точного адреса для поиска рядом</label>
-        <p>Подключённый клиент подождёт до 30 секунд, пока вы решаете в Local Privacy. По истечении времени адрес останется скрытым. В черновиках Claude появится отдельная кнопка. Личный словарь имеет приоритет.</p>
-        <button class="button primary" id="save-personal">Сохранить правила</button>
+      <div class="page-title"><div><h1>Приватность</h1></div></div>
+      <div class="card rows model-shortcut">
+        <button class="row" data-page="quality">
+          <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-model"/></svg></span>
+          <span class="row-copy"><strong>Модель распознавания</strong><small id="privacy-model-name"></small></span>
+          <span class="row-link">Сменить модель</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+      </div>
+      <div class="privacy-grid">
+        <article class="card personal-policy">
+          <h2>Личные сведения</h2>
+          <fieldset id="personal-categories">
+            <legend>Дополнительно скрывать</legend>
+            <label><input type="checkbox" value="address"> Почтовый адрес</label>
+            <label><input type="checkbox" value="height"> Рост</label>
+            <label><input type="checkbox" value="weight"> Вес</label>
+          </fieldset>
+          <details class="scope-note">
+            <summary>Поиск поблизости</summary>
+            <label for="nearby-area">Какой район можно сообщать?</label>
+            <input id="nearby-area" maxlength="90" autocomplete="off" spellcheck="false" aria-describedby="nearby-help" placeholder="Город, район или метро">
+            <p id="nearby-help">Добавим это название к запросам о местах рядом. Оставьте поле пустым, чтобы отключить подсказку.</p>
+            <label class="allow-address"><input type="checkbox" id="ask-address"> Спрашивать разрешение на передачу точного адреса</label>
+            <p>Разрешение действует один раз. Через 30 секунд запрос закроется, и адрес останется скрытым. В черновиках Claude появится отдельная кнопка.</p>
+          </details>
+          <button class="button primary" id="save-personal">Сохранить правила</button>
+        </article>
+        <article class="card">
+          <h2>Личный словарь</h2>
+          <label for="private-literals">Всегда скрывать</label>
+          <textarea id="private-literals" rows="4" spellcheck="false" placeholder="По одному значению в строке"></textarea>
+          <button class="button primary" id="save-privacy">Сохранить словарь</button>
+        </article>
+      </div>
+      <article class="card policy-note" id="background-card">
+        <h3>Автозапуск</h3>
+        <p>Запускать Local Privacy при входе на Mac. После закрытия окна проверка продолжается.</p>
+        <button class="button" id="toggle-autostart" disabled>Проверяем…</button>
       </article>
-      <div class="privacy-grid"><article class="card"><h2>Личный словарь</h2><p>Названия проектов, внутренние коды и другие значения, которые нужно скрывать всегда. По одному значению в строке.</p><label for="private-literals">Защищаемые значения</label><textarea id="private-literals" rows="8" spellcheck="false" placeholder="Добавьте свои значения"></textarea><button class="button primary" id="save-privacy">Сохранить словарь</button></article><div><article class="card"><span class="small-label">ХРАНЕНИЕ</span><h2>На вашем устройстве</h2><p>Ключи провайдеров и таблицы подстановок зашифрованы. Ключ шифрования хранится в системном хранилище паролей.</p><div class="detail-row"><span>Журнал запросов</span><strong>Без содержимого</strong></div><div class="detail-row"><span>Секреты в ответах</span><strong>Не восстанавливаются</strong></div><div class="detail-row"><span>Неактивные сессии</span><strong id="session-retention">—</strong></div></article><article class="card danger-zone"><h3>Удалить таблицы подстановок</h3><p>После удаления начните новые беседы в подключённых инструментах. Старые подстановки больше не восстановятся.</p><button class="button secondary danger" id="clear-sessions">Удалить данные сессий</button></article></div></div>
-      <article class="card policy-note" id="background-card"><h3>Фоновая работа</h3><p>Сервис продолжает защищать подключения после закрытия окна. Автозапуск включает его при входе в систему.</p><button class="button" id="toggle-autostart" disabled>Проверяем службу…</button></article>
-      <article class="card policy-note"><h3>Границы защиты</h3><p>Распознавание может пропускать чувствительные сведения. Личный словарь помогает защитить известные вам значения. Неподдерживаемые форматы и ошибки проверки блокируют отправку.</p><p>Обычный профиль скрывает контакты, имена, идентификаторы и секреты. Расширенный профиль дополнительно скрывает организации и локальные пути; это может влиять на выполнение команд агентом. В аргументах инструментов обратная подстановка по умолчанию отключена.</p></article>
+      <details class="card advanced">
+        <summary>Хранение данных</summary>
+        <p>Ключи и таблицы замен зашифрованы на вашем Mac.</p>
+        <div class="detail-row"><span>Журнал запросов</span><strong>Без содержимого</strong></div>
+        <div class="detail-row"><span>Секреты в ответах</span><strong>Не восстанавливаются</strong></div>
+        <div class="detail-row"><span>Хранение после последнего запроса</span><strong id="session-retention">—</strong></div>
+        <p>После удаления данные в старых беседах восстановить не получится.</p>
+        <button class="button secondary danger" id="clear-sessions">Удалить данные сессий</button>
+      </details>
+      <details class="scope-note">
+        <summary>Что скрывает Local Privacy?</summary>
+        <p>Обычная проверка ищет имена, контакты, идентификаторы и секреты. Расширенная также скрывает организации и пути к файлам, что может помешать выполнению команд.</p>
+        <p>Модель может пропускать данные. Для известных значений используйте личный словарь. Его правила имеют приоритет.</p>
+      </details>
     </section>
     <section id="page-quality" class="page hidden">
-      <div class="eyebrow">ЛОКАЛЬНОЕ РАСПОЗНАВАНИЕ</div><div class="page-title"><div><h1>Модель и качество</h1><p class="lead">Выберите способ проверки текста на этом устройстве.</p></div></div>
-      <div class="card model-card"><div class="model-monogram">M</div><div><span class="small-label">АКТИВНАЯ МОДЕЛЬ</span><h2 id="model-name">GLiNER · Multilingual PII</h2><p id="model-details">Загрузка состояния…</p></div><span class="pill" id="model-status">—</span></div>
-      <div id="detector-choice" class="card advanced benchmark-panel hidden">
-        <label for="detector-mode">Режим распознавания</label>
-        <select id="detector-mode">
-          <option value="standard">GLiNER и правила · по умолчанию</option>
-          <option value="hybrid">GLiNER, правила и mmBERT-small · эксперимент</option>
-        </select>
-        <p>Личный словарь работает в обоих режимах. После перезапуска службы включится режим по умолчанию.</p>
-        <div id="mmbert-options" class="hidden">
-          <label for="mmbert-path">Полный путь к каталогу wide-mmbert / checkpoint-576</label>
-          <input id="mmbert-path" autocomplete="off" spellcheck="false">
-          <p>Дополнительная модель может скрыть больше текста и увеличить время проверки. Приложение проверит файлы локально. Автоматической загрузки из сети нет.</p>
-        </div>
-        <button id="apply-detector" class="button primary">Применить режим</button>
+      <div class="page-title">
+        <div><h1>Модели</h1><p class="lead">Выберите, как проверять текст на этом Mac.</p></div>
+        <button class="button" id="reload-models"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Обновить</button>
       </div>
-      <div id="benchmark-panel" class="card benchmark-panel"><h2>Результаты измерений</h2><p>Отчёт ещё не загружен.</p></div>
-      <details class="card advanced"><summary>Заменить локальную модель</summary><p>Выберите каталог совместимого GLiNER-чекпойнта с manifest.json. Приложение проверит файлы и загрузку перед заменой. Облачные подключения сохранятся.</p><label for="model-path">Полный путь к каталогу модели</label><input id="model-path" autocomplete="off"><label for="model-threshold">Порог распознавания</label><input id="model-threshold" type="number" min="0.01" max="0.99" step="0.01" value="0.5"><button class="button" id="replace-model">Проверить и заменить</button></details>
+      <div id="catalog-note" role="status"></div>
+      <div id="catalog-error" role="alert"></div>
+      <div id="catalog"><p role="status">Загружаем список моделей…</p></div>
+      <div class="comparison-footer" id="comparison-footer" hidden>
+        <button class="text-button" id="compare-models" aria-expanded="false" aria-controls="catalog measurement-note">
+          <span id="comparison-label">Сравнить в цифрах</span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+      </div>
+      <div class="measurement-note" id="measurement-note" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <div>
+          <strong>Чем меньше значение, тем лучше</strong>
+          <p>Время — медиана проверки на процессоре Apple M5. Пропуски — документы, где остались секреты. Лишние замены — изменённые документы без чувствительных данных.</p>
+          <p>Сравнение на синтетических примерах кода при разработке. Полосы сравнивают значения в одном столбце, прочерк означает отсутствие данных. На ваших текстах результат может отличаться.</p>
+        </div>
+      </div>
+      <details class="card advanced" id="advanced-model">
+        <summary>Для специалистов</summary>
+        <p id="model-details"></p>
+        <div id="detector-choice" class="advanced-section hidden">
+          <label for="detector-mode">Режим распознавания</label>
+          <select id="detector-mode">
+            <option value="standard">GLiNER и правила</option>
+            <option value="hybrid">GLiNER, правила и mmBERT-small</option>
+          </select>
+          <p>При применении включится GLiNER. Дополнительная модель действует до перезапуска сервиса.</p>
+          <div id="mmbert-options" class="hidden">
+            <label for="mmbert-path">Путь к папке модели mmBERT-small</label>
+            <input id="mmbert-path" autocomplete="off" spellcheck="false">
+            <p>Дополнительная проверка может скрыть больше текста и занять больше времени.</p>
+          </div>
+          <button id="apply-detector" class="button primary">Применить режим</button>
+        </div>
+        <div class="advanced-section">
+          <h3>Своя модель GLiNER</h3>
+          <label for="model-path">Путь к папке модели с manifest.json</label>
+          <input id="model-path" autocomplete="off">
+          <label for="model-threshold">Порог распознавания</label>
+          <input id="model-threshold" type="number" min="0.01" max="0.99" step="0.01" value="0.5">
+          <button class="button" id="replace-model">Проверить и заменить</button>
+        </div>
+      </details>
     </section>
   </div>
 </main>
-<dialog id="modal"><div class="modal-header"><h2 id="modal-title"></h2><button class="icon-button" id="close-modal" aria-label="Закрыть">×</button></div><div id="modal-body"></div></dialog>
+<dialog id="modal" aria-labelledby="modal-title">
+  <div class="modal-header"><h2 id="modal-title"></h2><button class="icon-button" id="close-modal" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div id="modal-body"></div>
+  <div id="modal-status" role="status" hidden></div>
+</dialog>
 <div id="toast" role="status" aria-live="polite" class="toast hidden"></div>
-</body></html>
+</body>
+</html>

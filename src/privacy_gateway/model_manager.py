@@ -1,0 +1,183 @@
+import asyncio
+import threading
+from contextlib import suppress
+from pathlib import Path
+
+from . import model_store
+from .errors import GatewayError, require
+from .model_catalog import MODELS, PACKAGES, comparison, describe
+from .worker import DetectorWorker
+
+
+class ModelManager:
+    def __init__(self, runtime, settings):
+        self.runtime = runtime
+        self.settings = settings
+        self.root = Path(settings.runtime_dir).absolute() / "detectors"
+        self.active_id = settings.detector
+        self.notice = None
+        self.task = None
+        self.job = None
+        self.cancel = threading.Event()
+
+    def _load(self, key):
+        if key == "gliner":
+            return DetectorWorker(self.settings)
+        path = model_store.package_path(self.root, key)
+        return DetectorWorker(self.settings, model_id=key, checkpoint_path=str(path))
+
+    def _save(self, key):
+        preference = {
+            "id": key,
+            "path": str(self.settings.model_path),
+            "threshold": self.settings.threshold,
+        }
+        try:
+            self.runtime.secure.set("preferences", "model", preference)
+        except (OSError, GatewayError):
+            raise GatewayError("model_activation_failed", 503) from None
+
+    def restore(self, saved):
+        key = (saved or {}).get("id", "gliner")
+        if key != "gliner":
+            try:
+                worker = self._load(key)
+            except (GatewayError, OSError, ValueError):
+                self.notice = "Модель не загрузилась. Включена стандартная проверка."
+            else:
+                self.active_id = key
+                return worker
+        fallback = self._load("gliner")
+        if key != "gliner":
+            try:
+                self._save("gliner")
+            except GatewayError:
+                fallback.stop()
+                raise
+        return fallback
+
+    def snapshot(self):
+        report = comparison(self.root)
+        items = []
+        enabled = self.settings.detector == "gliner"
+        for key in MODELS:
+            base = key == "gliner"
+            local = not base and model_store.import_available(self.root, key)
+            remote = not base and all(url for _, _, url in PACKAGES[key].values())
+            installed = enabled if base else model_store.installed(self.root, key)
+            item = describe(key, report)
+            item.update(
+                active=self.active_id == key,
+                installed=installed,
+                incomplete=not base and not installed and model_store.incomplete(self.root, key),
+                available=enabled and (installed or local or remote),
+                source="local" if local else "remote" if remote else None,
+            )
+            items.append(item)
+        return {
+            "active_id": self.active_id,
+            "models": items,
+            "job": self.job.copy() if self.job else None,
+            "notice": self.notice
+            if enabled
+            else "Включён режим «Только правила». Модели отключены.",
+        }
+
+    def idle(self):
+        require(not self.task or self.task.done(), "model_busy", 409)
+        require(not self.runtime.maintenance, "gateway_busy", 409)
+
+    def use_default(self):
+        self.active_id = "gliner"
+        self.notice = None
+        self.job = None
+
+    async def perform(self, key, action, confirm):
+        require(key in MODELS, "model_not_found", 404)
+        require(self.settings.detector == "gliner", "model_unavailable", 409)
+        if action == "cancel":
+            require(
+                self.job
+                and self.job["id"] == key
+                and self.job["state"] in {"downloading", "cancelling"},
+                "model_busy",
+                409,
+            )
+            self.cancel.set()
+            self.job["state"] = "cancelling"
+            return self.snapshot()
+        self.idle()
+        if action == "activate":
+            require(key == "gliner" or confirm is True, "model_confirmation_required", 409)
+            require(
+                key == "gliner" or model_store.installed(self.root, key),
+                "model_not_installed",
+                409,
+            )
+            require(not self.runtime.inflight, "gateway_busy", 409)
+            if self.active_id == key and getattr(self.runtime.engine, "ready", True):
+                if key == "gliner":
+                    self._save(key)
+                    self.use_default()
+                return self.snapshot()
+            stage = "activating"
+        else:
+            require(action in {"install", "remove"}, "not_found", 404)
+            require(key != "gliner" and key != self.active_id, "active_model", 409)
+            if action == "remove":
+                model_store.remove(self.root, key)
+                self.job = None
+                return self.snapshot()
+            stage = "downloading"
+        self.cancel.clear()
+        total = sum(v[0] for v in PACKAGES[key].values()) if action == "install" else 0
+        self.job = dict(id=key, state=stage, received=0, total=total, error=None)
+        self.task = asyncio.create_task(self._run(key, action, self.job))
+        return self.snapshot()
+
+    async def _run(self, key, action, job):
+        def progress(received, total):
+            job["received"] = received
+
+        try:
+            if action == "install":
+                await asyncio.to_thread(model_store.install, self.root, key, progress, self.cancel)
+            else:
+                await self._activate(key)
+            job["state"] = "complete"
+        except GatewayError as exc:
+            if exc.code == "model_install_cancelled":
+                job["state"] = "cancelled"
+            else:
+                job.update(state="failed", error=exc.code)
+        except Exception:
+            code = "model_activation_failed" if action == "activate" else "model_install_failed"
+            job.update(state="failed", error=code)
+
+    async def _activate(self, key):
+        candidate = None
+        try:
+            candidate = await asyncio.to_thread(self._load, key)
+            require(not self.cancel.is_set(), "model_install_cancelled", 409)
+            require(not self.runtime.inflight and not self.runtime.maintenance, "gateway_busy", 409)
+            self._save(key)
+            previous = self.runtime.engine
+            self.runtime.engine = candidate
+            candidate = None
+            self.active_id = key
+            self.notice = None
+            if isinstance(previous, DetectorWorker):
+                with suppress(Exception):
+                    await asyncio.to_thread(previous.stop)
+        except GatewayError as exc:
+            if exc.code in {"model_install_cancelled", "gateway_busy", "model_integrity_failed"}:
+                raise
+            raise GatewayError("model_activation_failed", 503) from None
+        finally:
+            if candidate is not None:
+                await asyncio.to_thread(candidate.stop)
+
+    async def close(self):
+        self.cancel.set()
+        if self.task:
+            await self.task

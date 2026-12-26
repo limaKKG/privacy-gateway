@@ -1,10 +1,12 @@
 import AppKit
+import QuartzCore
 import WebKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, WKNavigationDelegate {
     var window: NSWindow!
     var web: WKWebView!
     var statusItem: NSStatusItem!
+    let statusLine = NSMenuItem(title: "Запускаем шлюз…", action: nil, keyEquivalent: "")
     var loading: NSTextField!
     var progress: NSProgressIndicator!
     var surface: NSView!
@@ -17,14 +19,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var selectionService: SelectionService?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.appearance = NSAppearance(named: .darkAqua)
         let mainMenu = NSMenu()
         let applicationItem = NSMenuItem()
         let applicationMenu = NSMenu()
-        applicationMenu.addItem(withTitle: "Открыть Local Privacy", action: #selector(showWindow), keyEquivalent: "0")
-        applicationMenu.addItem(withTitle: "Перезагрузить панель", action: #selector(reloadPanel), keyEquivalent: "r")
+        applicationMenu.addItem(withTitle: "Открыть панель", action: #selector(showWindow), keyEquivalent: "0")
+        applicationMenu.addItem(withTitle: "Подключиться заново", action: #selector(reloadPanel), keyEquivalent: "r")
         applicationMenu.addItem(.separator())
         applicationMenu.addItem(withTitle: "Закрыть окно", action: #selector(closeWindow), keyEquivalent: "w")
-        applicationMenu.addItem(withTitle: "Завершить Local Privacy", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        applicationMenu.addItem(withTitle: "Выйти из панели", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         applicationItem.submenu = applicationMenu
         mainMenu.addItem(applicationItem)
         let editItem = NSMenuItem()
@@ -49,7 +52,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         overlay = NSView(frame: surface.bounds)
         overlay.autoresizingMask = [.width, .height]
         overlay.wantsLayer = true
-        overlay.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        let backdrop = CAGradientLayer()
+        backdrop.frame = overlay.bounds
+        backdrop.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
+        backdrop.startPoint = CGPoint(x: 0, y: 1)
+        backdrop.endPoint = CGPoint(x: 1, y: 0)
+        backdrop.colors = [
+            NSColor(srgbRed: 0.13, green: 0.10, blue: 0.28, alpha: 1).cgColor,
+            NSColor(srgbRed: 0.04, green: 0.05, blue: 0.10, alpha: 1).cgColor,
+            NSColor(srgbRed: 0.04, green: 0.17, blue: 0.20, alpha: 1).cgColor
+        ]
+        overlay.layer?.addSublayer(backdrop)
         surface.addSubview(overlay)
         loading = NSTextField(labelWithString: "Запускаем локальную защиту…")
         loading.font = .systemFont(ofSize: 20, weight: .medium)
@@ -76,9 +89,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         ])
         progress.startAnimation(nil)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.title = "lp·"
-        statusItem.button?.toolTip = "Local Privacy · локальный шлюз"
-        statusItem.menu = applicationMenu.copy() as? NSMenu
+        statusItem.button?.title = "LP"
+        statusItem.button?.image = NSImage(systemSymbolName: "shield", accessibilityDescription: "Local Privacy")
+        statusItem.button?.imagePosition = .imageLeading
+        let statusMenu = applicationMenu.copy() as! NSMenu
+        statusLine.isEnabled = false
+        statusMenu.insertItem(statusLine, at: 0)
+        statusMenu.insertItem(.separator(), at: 1)
+        statusMenu.delegate = self
+        statusItem.menu = statusMenu
         if let resources = Bundle.main.resourceURL {
             selectionService = SelectionService(python: resources.appendingPathComponent("runtime/bin/python3.12"))
             NSApp.servicesProvider = selectionService
@@ -87,9 +106,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         startService()
     }
 
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+    func setStatus(_ message: String) {
+        statusLine.title = message
+        statusItem.button?.toolTip = "Local Privacy · " + message
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        checkService()
+    }
+
+    func checkService(reconnect: Bool = false) {
+        guard !starting, let previous = panelURL else { return }
+        setStatus("Проверяем шлюз…")
+        runDesktop(["--check"]) { url, _ in
+            guard !self.starting, self.panelURL == previous else { return }
+            if let url {
+                self.setStatus("Шлюз работает в фоне")
+                if reconnect && url != previous { self.openPanel(url) }
+            } else if reconnect {
+                self.startService()
+            } else {
+                self.setStatus("Шлюз не отвечает")
+            }
+        }
+    }
+
     @objc func showWindow() {
+        let reopening = !window.isVisible || window.isMiniaturized
+        if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        if reopening { checkService(reconnect: true) }
     }
 
     @objc func closeWindow() {
@@ -101,20 +152,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         return true
     }
 
+    @objc func installDefault() {
+        startService(install: true)
+    }
+
     func startService(install: Bool = false) {
-        guard !starting, let resources = Bundle.main.resourceURL else { return }
+        guard !starting, install || window.attachedSheet == nil else { return }
         starting = true
-        if install {
-            loading.stringValue = "Загружаем и проверяем GLiNER…"
-            retryButton.isHidden = true
-            progress.isHidden = false
-            progress.startAnimation(nil)
+        watchdog?.cancel()
+        setStatus(install ? "Устанавливаем GLiNER…" : "Подключаемся к шлюзу…")
+        loading.stringValue = install ? "Загружаем и проверяем GLiNER…" : "Подключаемся к шлюзу…"
+        overlay.isHidden = false
+        retryButton.isHidden = true
+        retryButton.title = "Повторить"
+        retryButton.action = #selector(reloadPanel)
+        progress.isHidden = false
+        progress.startAnimation(nil)
+        runDesktop(install ? ["--install-model"] : []) { url, reason in
+            self.starting = false
+            if let url {
+                self.setStatus("Шлюз работает в фоне")
+                self.openPanel(url)
+            } else {
+                self.startFailed(reason)
+            }
+        }
+    }
+
+    func runDesktop(_ options: [String], completion: @escaping (URL?, String) -> Void) {
+        guard let resources = Bundle.main.resourceURL else {
+            completion(nil, "runtime_unavailable")
+            return
         }
         DispatchQueue.global(qos: .userInitiated).async {
             let process = Process()
             process.executableURL = resources.appendingPathComponent("runtime/bin/python3.12")
-            process.arguments = ["-B", "-m", "privacy_gateway.desktop", "--resources", resources.path]
-            if install { process.arguments?.append("--install-model") }
+            process.arguments = ["-I", "-B", "-m", "privacy_gateway.desktop", "--resources", resources.path] + options
             var environment = ProcessInfo.processInfo.environment
             environment.removeValue(forKey: "PYTHONHOME")
             environment.removeValue(forKey: "PYTHONPATH")
@@ -131,29 +204,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                 process.waitUntilExit()
                 let result = try JSONSerialization.jsonObject(with: data) as? [String: String]
                 DispatchQueue.main.async {
-                    self.starting = false
                     if let address = result?["url"], let url = URL(string: address), process.terminationStatus == 0 {
-                        self.openPanel(url)
+                        completion(url, "")
                     } else {
-                        self.startFailed(result?["error"] ?? "service_start_failed")
+                        completion(nil, result?["error"] ?? "service_start_failed")
                     }
                 }
             } catch {
-                DispatchQueue.main.async { self.starting = false; self.startFailed("runtime_unavailable") }
+                DispatchQueue.main.async { completion(nil, "runtime_unavailable") }
             }
         }
     }
 
     func startFailed(_ reason: String) {
+        panelURL = nil
+        setStatus("Шлюз недоступен")
         overlay.isHidden = false
         progress.stopAnimation(nil)
         progress.isHidden = true
         retryButton.isHidden = false
         if reason == "model_install_required" || reason == "model_install_failed" {
-            loading.stringValue = "Для локальной защиты нужна модель GLiNER"
+            setStatus("Нужна стандартная модель")
+            loading.stringValue = "Установите стандартную модель"
+            retryButton.title = "Скачать модель"
+            retryButton.action = #selector(installDefault)
             let prompt = NSAlert()
-            prompt.messageText = reason == "model_install_failed" ? "Не удалось установить модель" : "Скачать модель GLiNER?"
-            prompt.informativeText = "Local Privacy загрузит около 1,2 ГБ с Hugging Face и проверит файлы. На время установки потребуется около 2,5 ГБ. После установки модель работает на этом Mac без интернета. Текст запросов не отправляется при установке."
+            prompt.messageText = reason == "model_install_failed" ? "Не удалось установить модель" : "Установить стандартную модель?"
+            prompt.informativeText = "Проверка текста будет работать на этом Mac без интернета. Скачаем 1,2 ГБ с Hugging Face. Для установки нужно 2,5 ГБ свободного места. Другие модели можно выбрать позже."
             prompt.addButton(withTitle: "Скачать модель")
             prompt.addButton(withTitle: "Позже")
             prompt.beginSheetModal(for: window) { answer in
@@ -174,11 +251,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             }
             return
         }
-        loading.stringValue = "Не удалось запустить сервис: " + reason
+        loading.stringValue = "Не удалось запустить шлюз"
         loading.font = .systemFont(ofSize: 14)
         let alert = NSAlert()
         alert.messageText = "Local Privacy не запустился"
-        alert.informativeText = "Код: \(reason). Проверьте, что порт 8765 свободен и системное хранилище паролей доступно. Затем откройте приложение снова."
+        if reason == "service_install_failed" {
+            alert.informativeText = "Проверьте, разрешена ли фоновая работа Local Privacy в системных настройках macOS. Затем нажмите «Повторить»."
+        } else {
+            alert.informativeText = "Проверьте, что порт 8765 свободен и связка ключей доступна. Затем нажмите «Повторить». Код ошибки — \(reason)."
+        }
         alert.addButton(withTitle: "Понятно")
         alert.beginSheetModal(for: window)
     }
@@ -221,15 +302,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
     @objc func reloadPanel() {
         recoveryAttempts = 0
-        if let panelURL {
-            openPanel(panelURL)
-        } else {
-            retryButton.isHidden = true
-            loading.stringValue = "Запускаем локальную защиту…"
-            progress.isHidden = false
-            progress.startAnimation(nil)
-            startService()
-        }
+        startService()
+        showWindow()
     }
 
     func panelFailed(_ message: String) {
@@ -261,10 +335,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        guard webView === web else { return }
-        if recoveryAttempts == 0, let panelURL {
+        guard webView === web, !starting else { return }
+        if recoveryAttempts == 0, panelURL != nil {
             recoveryAttempts += 1
-            openPanel(panelURL)
+            panelURL = nil
+            startService()
         } else {
             panelFailed("Панель была остановлена системой. Нажмите «Повторить».")
         }

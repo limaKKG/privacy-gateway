@@ -6,6 +6,7 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from privacy_gateway import __version__
@@ -77,6 +78,8 @@ def build(destination):
             "test",
             "tests",
             "pyarrow*",
+            "privacy_gateway",
+            "local_privacy_gateway-*.dist-info",
             "ruff*",
             "uv",
             "uv-*",
@@ -93,16 +96,31 @@ def build(destination):
             "*.gguf",
         ),
     )
-    shutil.copytree(
-        root / "src/privacy_gateway",
-        packages / "privacy_gateway",
-        ignore=shutil.ignore_patterns("__pycache__"),
-    )
-    for path in packages.glob("local_privacy_gateway-*.dist-info/direct_url.json"):
-        path.unlink()
-    banned = {".safetensors", ".ckpt", ".onnx", ".pt", ".pth", ".gguf"}
+    source = root / "src/privacy_gateway"
+    for path in source.rglob("*"):
+        relative = path.relative_to(source)
+        if path.is_symlink() or not path.is_file() or path.name.endswith("_local.py"):
+            continue
+        if not (
+            path.suffix == ".py"
+            or relative.parts[0] == "native" and path.suffix == ".swift"
+            or relative.parts[0] == "static" and path.suffix in {".js", ".css", ".html"}
+            or relative == Path("static/benchmark.json")
+        ):
+            continue
+        target = packages / "privacy_gateway" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, target)
+    banned = {
+        ".safetensors", ".ckpt", ".onnx", ".pt", ".pth", ".gguf", ".tflite",
+        ".h5", ".mlmodel", ".mlmodelc", ".mlpackage", ".bin",
+    }
+    tables = {
+        packages / "sentencepiece/package_data" / (name + ".bin")
+        for name in ("nfkc", "nfkc_cf", "nmt_nfkc", "nmt_nfkc_cf")
+    }
     for path in resources.rglob("*"):
-        if path.suffix in banned or path.name in {"pytorch_model.bin", "adapter_model.bin"}:
+        if path not in tables and any(ext.lower() in banned for ext in path.suffixes):
             raise ValueError("Unexpected bundled model artifact: " + str(path))
     (resources / "BUILD.json").write_text(
         json.dumps(
@@ -113,6 +131,7 @@ def build(destination):
                 "platform": platform.platform(),
                 "network_model_download_on_launch": False,
                 "model_installation": "explicit-download",
+                "default_model": "gliner-pii",
                 "bundled_weights": False,
             },
             indent=2,
@@ -126,7 +145,7 @@ def build(destination):
         "CFBundleExecutable": "LocalPrivacy",
         "CFBundlePackageType": "APPL",
         "CFBundleShortVersionString": __version__,
-        "CFBundleVersion": "12",
+        "CFBundleVersion": "13",
         "LSMinimumSystemVersion": "14.0",
         "NSHighResolutionCapable": True,
         "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},
@@ -161,7 +180,9 @@ def build(destination):
             "-B",
             "-I",
             "-c",
-            "import privacy_gateway,fastapi,torch,gliner,keyring,cryptography; print('Bundled runtime imports verified')",
+            "import fastapi,torch,gliner,keyring,cryptography;"
+            "from privacy_gateway import desktop,model_manager,model_catalog,model_store,checkpoint_detector;"
+            "print('Bundled runtime imports verified')",
         ],
         check=True,
         cwd=destination,
@@ -171,8 +192,62 @@ def build(destination):
     return app
 
 
+def rename_bundle(source, target, flag):
+    import ctypes
+
+    rename = ctypes.CDLL(None, use_errno=True).renamex_np
+    rename.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    if rename(os.fsencode(source), os.fsencode(target), flag):
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error))
+
+
+def installed_bundle(target):
+    try:
+        identity = target.lstat()
+    except FileNotFoundError:
+        return None
+    if target.is_symlink() or not target.is_dir():
+        raise ValueError("Unexpected application destination")
+    info = plistlib.loads((target / "Contents" / "Info.plist").read_bytes())
+    if info.get("CFBundleIdentifier") != "app.localprivacy.desktop":
+        raise ValueError("Unexpected application at destination")
+    return identity
+
+
+def install():
+    applications = Path.home() / "Applications"
+    applications.mkdir(mode=0o755, exist_ok=True)
+    target = applications / "Local Privacy.app"
+    original = installed_bundle(target)
+    temporary = Path(tempfile.mkdtemp(prefix=".privacy-", dir=applications))
+    cleanup = True
+    try:
+        candidate = build(temporary / "product")
+        if original is None:
+            rename_excl = 0x00000004
+            rename_bundle(candidate, target, rename_excl)
+        else:
+            current = installed_bundle(target)
+            if current is None or not os.path.samestat(original, current):
+                raise ValueError("Application changed during build")
+            rename_swap = 0x00000002
+            rename_bundle(candidate, target, rename_swap)
+            cleanup = False
+            if not os.path.samestat(original, candidate.lstat()):
+                raise ValueError(f"Unexpected previous application preserved at {candidate}")
+            cleanup = True
+    finally:
+        if cleanup:
+            shutil.rmtree(temporary)
+    return target
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--output", type=Path)
+    target.add_argument("--install", action="store_true")
     args = parser.parse_args()
-    print(build(args.output.resolve()))
+    print(install() if args.install else build(args.output.resolve()))
